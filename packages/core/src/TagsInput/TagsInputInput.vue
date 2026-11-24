@@ -23,9 +23,15 @@ const props = withDefaults(defineProps<TagsInputInputProps>(), {
 
 const context = injectTagsInputRootContext();
 const { forwardRef, currentElement } = useForwardExpose();
+let isBlurFromRejectedTab = false;
 
 function handleBlur(event: FocusEvent) {
   context.selectedElement.value = undefined;
+  const skipAdd = isBlurFromRejectedTab;
+  isBlurFromRejectedTab = false;
+  if (skipAdd) {
+    return;
+  }
 
   if (!context.addOnBlur.value) {
     return;
@@ -98,9 +104,12 @@ async function handleCustomKeydown(event: KeyboardEvent, { preventImplicitSubmit
   }
 
   const isAdded = context.onAddValue(target.value);
-  if (isAdded) {
-    target.value = '';
+  if (!isAdded) {
+    isBlurFromRejectedTab = event.key === 'Tab';
+    return;
   }
+
+  target.value = '';
 
   // Keep focus in the input after `Tab` adds a tag. A browser still honours this
   // from a microtask of the keydown dispatch; `Enter` was already cancelled above.
@@ -111,6 +120,7 @@ function handleInput(event: InputEvent) {
   if (isComposing.value) {
     return;
   }
+  isBlurFromRejectedTab = false;
   context.isInvalidInput.value = false;
   if (event.data === null) {
     return;
@@ -139,6 +149,9 @@ function handleInputKeydown(event: KeyboardEvent) {
   // tag navigation is skipped even when the commit keydown reports `event.isComposing === false`.
   if (isComposing.value) {
     return;
+  }
+  if (event.key !== 'Tab') {
+    isBlurFromRejectedTab = false;
   }
   context.onInputKeydown(event);
 }
