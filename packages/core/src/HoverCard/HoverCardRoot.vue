@@ -41,7 +41,7 @@ export const [injectHoverCardRootContext, provideHoverCardRootContext]
 
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core';
-import { onBeforeUnmount, ref, toRefs } from 'vue';
+import { onBeforeUnmount, onDeactivated, ref, toRefs } from 'vue';
 import { PopperRoot } from '@/Popper';
 
 const props = withDefaults(defineProps<HoverCardRootProps>(), {
@@ -126,6 +126,9 @@ function handleDismiss() {
     open.value = false;
   }
 }
+
+// A pending open of a `KeepAlive` page that is left would fire on the page shown instead.
+onDeactivated(clearOpenTimer);
 
 provideHoverCardRootContext({
   open,
