@@ -8,12 +8,14 @@ export interface EditableInputProps extends PrimitiveProps {
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue';
-import { disabledAttr, useKbd } from '@/shared';
+import { disabledAttr, useKbd, useTranslations } from '@/shared';
 import { injectEditableRootContext } from './EditableRoot.vue';
 
 const props = withDefaults(defineProps<EditableInputProps>(), {
   as: 'input',
 });
+
+const t = useTranslations();
 
 const kbd = useKbd();
 
@@ -31,7 +33,7 @@ const attrs = useAttrs();
 const hasLabelElement = ref(false);
 const ariaLabel = computed(() => (attrs['aria-labelledby'] || hasLabelElement.value)
   ? undefined
-  : 'editable input');
+  : t('editableInput'));
 
 // Checked on mount and each time editing starts, which is when the input is shown, so a label added later counts.
 function updateHasLabelElement() {
