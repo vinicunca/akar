@@ -2,7 +2,7 @@
   "name": "akar",
   "type": "module",
   "version": "0.0.0-upstream",
-  "description": "Vue port for Radix UI Primitives.",
+  "description": "Craft accessible web apps with Vue. Unstyled, accessible Vue components and primitives.",
   "author": "UnoVue Contributors (https://github.com/unovue)",
   "license": "MIT",
   "funding": [

@@ -2,7 +2,7 @@
   "name": "plugins",
   "type": "module",
   "version": "0.0.0-upstream",
-  "description": "Nuxt module for Radix Vue",
+  "description": "Build-tool integrations for Akar: Nuxt module, component resolver and namespaced components.",
   "license": "MIT",
   "keywords": [
     "radix",
