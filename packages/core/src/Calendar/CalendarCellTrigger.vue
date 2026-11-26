@@ -9,7 +9,7 @@ import {
 } from '@internationalized/date';
 import { computed, nextTick } from 'vue';
 import { toDate } from '@/date';
-import { focusPagination, focusWeekBoundary, getCalendarCellTabindex, useKbd } from '@/shared';
+import { focusPagination, focusWeekBoundary, getCalendarCellTabindex, getCalendarKey, useKbd } from '@/shared';
 
 export interface CalendarCellTriggerProps extends PrimitiveProps {
   /** The date value provided to the cell trigger */
@@ -118,7 +118,8 @@ function handleArrowKey(e: KeyboardEvent) {
   }
   // Modifier combos on Enter/Space (e.g. Ctrl+Enter) are not handled by the cell —
   // let them bubble so parent listeners can react (e.g. submit a form).
-  if ((e.code === kbd.ENTER || e.code === kbd.SPACE_CODE) && (e.ctrlKey || e.metaKey || e.altKey)) {
+  const key = getCalendarKey(e);
+  if ((key === kbd.ENTER || key === kbd.SPACE_CODE) && (e.ctrlKey || e.metaKey || e.altKey)) {
     return;
   }
   e.preventDefault();
@@ -128,7 +129,7 @@ function handleArrowKey(e: KeyboardEvent) {
   const sign = rootContext.dir.value === 'rtl'
     ? -1
     : 1;
-  switch (e.code) {
+  switch (key) {
     case kbd.ARROW_RIGHT:
       shiftFocus(props.day, sign);
       break;
