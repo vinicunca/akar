@@ -49,6 +49,20 @@ export function createValidityState(flags: Partial<Record<ValidityKey, boolean>>
   };
 }
 
+/**
+ * Whether a control's value counts as filled. Non-native controls report
+ * arrays (multi-`Select`) and numbers, and `Boolean(value)` gets both ends
+ * wrong: `Boolean([])` is `true` for an empty multi-select, and `Boolean(0)`
+ * is `false` for a legitimately selected `0`. Only `''`/`null`/`undefined`
+ * (and an empty array) count as empty.
+ */
+export function isFilledValue(value: unknown) {
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+  return value !== undefined && value !== null && value !== '';
+}
+
 type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 /** Where the field's constraint-validation state comes from. */
