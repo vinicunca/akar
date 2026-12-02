@@ -75,7 +75,7 @@ import { useVModel } from '@vueuse/core';
 import { computed, ref, toRaw, toRefs } from 'vue';
 import { Primitive } from '@/Primitive';
 import { VisuallyHiddenInput } from '@/VisuallyHidden';
-import { ARROW_KEYS, hasMinStepsBetweenValues, linearScale, PAGE_KEYS } from '../Slider/utils';
+import { ARROW_KEYS, hasMinStepsBetweenValues, isSecondaryMouseButton, linearScale, PAGE_KEYS } from '../Slider/utils';
 import { getClosestThumbIndex, snapToStep } from './utils';
 
 defineOptions({
@@ -339,7 +339,7 @@ function endSlide(event: PointerEvent) {
 }
 
 function handlePointerDown(event: PointerEvent) {
-  if (disabled.value) {
+  if (disabled.value || isSecondaryMouseButton(event)) {
     return;
   }
 
