@@ -58,7 +58,7 @@ export { context };
 </script>
 
 <script setup lang="ts">
-import { onKeyStroke } from '@vueuse/core';
+import { onKeyStroke, useEventListener } from '@vueuse/core';
 import {
   Primitive,
 } from '@/Primitive';
@@ -163,6 +163,8 @@ const focusOutside = useFocusOutside((event) => pointerDownOutside.runAfterTouch
     emits('dismiss');
   }
 }), layerElement);
+useEventListener(layerElement, 'focus', focusOutside.onFocusCapture, { capture: true });
+useEventListener(layerElement, 'blur', focusOutside.onBlurCapture, { capture: true });
 
 onKeyStroke('Escape', (event) => {
   // A layer that stays mounted while hidden (e.g. a Dialog with
@@ -266,8 +268,6 @@ watchEffect((cleanupFn) => {
           : 'none'
         : undefined,
     }"
-    @focus.capture="focusOutside.onFocusCapture"
-    @blur.capture="focusOutside.onBlurCapture"
     @pointerdown.capture="pointerDownOutside.onPointerDownCapture"
   >
     <slot />
