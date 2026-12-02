@@ -10,6 +10,7 @@ import { isBefore } from '@/date';
 import { createAkarContext, isNullish, useDateFormatter, useDirection, useKbd, useLocale } from '@/shared';
 import {
   createContent,
+  createModelValueSetter,
   getDefaultTime,
   getTimeFieldSegmentElements,
   initializeTimeSegmentValues,
@@ -141,10 +142,20 @@ const convertedMaxValue = computed(() => maxValue.value
   ? convertValue(maxValue.value)
   : undefined);
 
+const isPassive = props.modelValue === undefined;
+
 const modelValue = useVModel(props, 'modelValue', emits, {
   defaultValue: defaultValue.value,
-  passive: (props.modelValue === undefined) as false,
+  passive: isPassive as false,
 }) as Ref<TimeValue>;
+
+// So a field with no `modelValue` bound reports being cleared.
+const setModelValue = createModelValueSetter<TimeValue>({
+  modelValue,
+  isPassive,
+  getProp: () => props.modelValue,
+  emitClear: () => emits('update:modelValue', undefined),
+});
 
 const convertedModelValue = computed({
   get() {
@@ -159,7 +170,7 @@ const convertedModelValue = computed({
         ? newValue
         : new Time(newValue.hour, newValue.minute, newValue.second, modelValue.value?.millisecond);
     } else {
-      modelValue.value = newValue;
+      setModelValue(newValue);
     }
     return newValue;
   },
