@@ -9,14 +9,14 @@ import { createAkarContext, defineReactiveIds, useId } from '@/shared';
 
 export type DrawerModal = boolean | 'trap-focus';
 
-export type DrawerOpenChangeReason
-  = | 'swipe'
-    | 'escape-key'
-    | 'outside-press'
-    | 'click'
-    | 'cancel'
-    | 'trigger-press'
-    | 'close-press';
+export type DrawerOpenChangeReason =
+  | 'swipe'
+  | 'escape-key'
+  | 'outside-press'
+  | 'click'
+  | 'cancel'
+  | 'trigger-press'
+  | 'close-press';
 
 export interface DrawerOpenChangeDetails {
   reason?: DrawerOpenChangeReason;

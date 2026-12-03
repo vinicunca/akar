@@ -64,8 +64,7 @@ describe('nested px SplitterGroup layout re-initialization (issue #2509)', () =>
           } as ResizeObserverEntry,
         ],
         {} as ResizeObserver,
-      ),
-    );
+      ));
   }
 
   it('should re-initialize layout when container grows from a tiny initial size', async () => {

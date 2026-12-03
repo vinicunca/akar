@@ -502,43 +502,29 @@ describe('a referring part rendered before the part that claims a consumer id', 
     'YearRangePickerHeading': {
       template: picker('YearRangePicker'),
     },
-    'StepperTitle (trigger first)': {
-      template: `<StepperRoot :default-value="1"><StepperItem :step="1">
+    'StepperTitle (trigger first)': { template: `<StepperRoot :default-value="1"><StepperItem :step="1">
       <StepperTrigger data-testid="referrer" /><StepperTitle id="consumer-id">Title</StepperTitle>
-    </StepperItem></StepperRoot>`,
-    },
-    'StepperTitle (trigger last)': {
-      template: `<StepperRoot :default-value="1"><StepperItem :step="1">
+    </StepperItem></StepperRoot>` },
+    'StepperTitle (trigger last)': { template: `<StepperRoot :default-value="1"><StepperItem :step="1">
       <StepperTitle id="consumer-id">Title</StepperTitle><StepperTrigger data-testid="referrer" />
-    </StepperItem></StepperRoot>`,
-    },
-    'StepperDescription (trigger first)': {
-      template: `<StepperRoot :default-value="1"><StepperItem :step="1">
+    </StepperItem></StepperRoot>` },
+    'StepperDescription (trigger first)': { template: `<StepperRoot :default-value="1"><StepperItem :step="1">
       <StepperTrigger data-testid="referrer" /><StepperDescription id="consumer-id">Description</StepperDescription>
-    </StepperItem></StepperRoot>`,
-    },
-    'TagsInputItemText (delete first)': {
-      template: `<TagsInputRoot :default-value="['a']"><TagsInputItem value="a">
+    </StepperItem></StepperRoot>` },
+    'TagsInputItemText (delete first)': { template: `<TagsInputRoot :default-value="['a']"><TagsInputItem value="a">
       <TagsInputItemDelete data-testid="referrer" /><TagsInputItemText id="consumer-id" />
-    </TagsInputItem></TagsInputRoot>`,
-    },
-    'SelectLabel (items first)': {
-      template: `<SelectRoot :default-open="true"><SelectTrigger>Open</SelectTrigger>
+    </TagsInputItem></TagsInputRoot>` },
+    'SelectLabel (items first)': { template: `<SelectRoot :default-open="true"><SelectTrigger>Open</SelectTrigger>
       <SelectContent position="popper"><SelectViewport><SelectGroup data-testid="referrer">
         <SelectItem value="a"><SelectItemText>A</SelectItemText></SelectItem><SelectLabel id="consumer-id">Group</SelectLabel>
-      </SelectGroup></SelectViewport></SelectContent></SelectRoot>`,
-    },
-    'ListboxGroupLabel (items first)': {
-      template: `<ListboxRoot><ListboxContent><ListboxGroup data-testid="referrer">
+      </SelectGroup></SelectViewport></SelectContent></SelectRoot>` },
+    'ListboxGroupLabel (items first)': { template: `<ListboxRoot><ListboxContent><ListboxGroup data-testid="referrer">
       <ListboxItem value="a">A</ListboxItem><ListboxGroupLabel id="consumer-id">Group</ListboxGroupLabel>
-    </ListboxGroup></ListboxContent></ListboxRoot>`,
-    },
-    'DropdownMenuLabel (items first)': {
-      template: `<DropdownMenuRoot :default-open="true"><DropdownMenuTrigger>Open</DropdownMenuTrigger>
+    </ListboxGroup></ListboxContent></ListboxRoot>` },
+    'DropdownMenuLabel (items first)': { template: `<DropdownMenuRoot :default-open="true"><DropdownMenuTrigger>Open</DropdownMenuTrigger>
       <DropdownMenuContent><DropdownMenuGroup data-testid="referrer">
         <DropdownMenuItem>A</DropdownMenuItem><DropdownMenuLabel id="consumer-id">Group</DropdownMenuLabel>
-      </DropdownMenuGroup></DropdownMenuContent></DropdownMenuRoot>`,
-    },
+      </DropdownMenuGroup></DropdownMenuContent></DropdownMenuRoot>` },
   };
 
   it.each(Object.entries(templates))('%s', async (_, { template, attribute = 'aria-labelledby' }) => {

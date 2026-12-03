@@ -52,8 +52,7 @@ const virtualEl = computed(() => ({
 const reference = computed(() =>
   isPointerOpen.value
     ? virtualEl.value
-    : rootContext.triggerElement.value,
-);
+    : rootContext.triggerElement.value);
 
 // Pick the anchor when the menu opens, and keep it while closing so the
 // content doesn't jump to the trigger during its exit animation.

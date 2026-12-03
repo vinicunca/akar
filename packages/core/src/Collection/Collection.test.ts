@@ -59,8 +59,7 @@ function createWrapper(initialItems: Array<ItemConfig>) {
                           : {}),
                       }, item.value),
                   },
-                ),
-              ),
+                )),
             ),
         });
     },

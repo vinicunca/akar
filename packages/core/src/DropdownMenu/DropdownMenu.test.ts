@@ -352,8 +352,7 @@ describe('given DropdownMenu checkbox and radio item slot props', () => {
               h(DropdownMenuRadioItem, { value }, {
                 default: ({ checked }: { checked: boolean }) =>
                   h('span', { 'data-testid': `radio-${value}` }, String(checked)),
-              }),
-            )),
+              }))),
           ]),
         ]);
       },

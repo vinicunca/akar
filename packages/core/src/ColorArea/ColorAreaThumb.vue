@@ -29,16 +29,14 @@ const xPercent = computed(() =>
     rootContext.xValue.value,
     rootContext.xRange.value.min,
     rootContext.xRange.value.max,
-  ),
-);
+  ));
 
 const yPercent = computed(() =>
   convertValueToPercentage(
     rootContext.yValue.value,
     rootContext.yRange.value.min,
     rootContext.yRange.value.max,
-  ),
-);
+  ));
 
 const ariaLabel = computed(() => {
   return `${t(translationKey('colorChannel', rootContext.xChannel.value))}, ${t(translationKey('colorChannel', rootContext.yChannel.value))}`;

@@ -1100,8 +1100,7 @@ describe('given ListboxItem slot props and ListboxItemIndicator', () => {
               h('span', { 'data-testid': `label-${value}` }, `${value}:${selected}`),
               h(ListboxItemIndicator, { 'forceMount': forceMount, 'data-testid': `indicator-${value}` }, () => '✓'),
             ],
-          }),
-        )));
+          }))));
       },
     }), { attachTo: document.body });
   }

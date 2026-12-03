@@ -720,11 +720,9 @@ export const adapters: Record<string, Adapter> = {
       ...registered(s).map((item) => ({ slot: 'item', el: item.el! })),
     ],
     owns: (s) => registered(s).map((item) => item.el!),
-    state: (s) => ({
-      value: unref(s.ctx.modelValue) ?? (unref(s.ctx.isSingle)
-        ? null
-        : []),
-    }),
+    state: (s) => ({ value: unref(s.ctx.modelValue) ?? (unref(s.ctx.isSingle)
+      ? null
+      : []) }),
     items: registered,
     closed: true,
     reveals: true,
@@ -991,11 +989,9 @@ export const adapters: Record<string, Adapter> = {
       'root',
       el(s.element),
     ]).map((p) => p.el),
-    state: (s) => ({
-      value: unref(s.ctx.modelValue) ?? (unref(s.ctx.isSingle)
-        ? null
-        : []),
-    }),
+    state: (s) => ({ value: unref(s.ctx.modelValue) ?? (unref(s.ctx.isSingle)
+      ? null
+      : []) }),
     items: registered,
     closed: true,
     disabled: (s) => !!unref(s.ctx.disabled),

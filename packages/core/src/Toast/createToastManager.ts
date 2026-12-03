@@ -72,10 +72,10 @@ export interface ToastAddOptions<Data extends object = any> extends Omit<ToastOb
 
 export interface ToastUpdateOptions<Data extends object = any> extends Partial<Omit<ToastObject<Data>, 'id' | 'open' | 'updateKey'>> {}
 
-type ToastPromiseState<Value, Data extends object>
-  = | string
-    | ToastUpdateOptions<Data>
-    | ((value: Value) => string | ToastUpdateOptions<Data>);
+type ToastPromiseState<Value, Data extends object> =
+  | string
+  | ToastUpdateOptions<Data>
+  | ((value: Value) => string | ToastUpdateOptions<Data>);
 
 export interface ToastPromiseOptions<Value, Data extends object = any> {
   loading: string | ToastAddOptions<Data>;
@@ -102,10 +102,10 @@ export interface ToastManager<Data extends object = any> {
 
 type ToastUpdater = ToastUpdateOptions | ((prevToast: ToastObject) => ToastUpdateOptions);
 
-export type ToastManagerEvent
-  = | { action: 'add'; options: ToastAddOptions & { id: string } }
-    | { action: 'close'; id?: string }
-    | { action: 'update'; id: string; updates: ToastUpdater };
+export type ToastManagerEvent =
+  | { action: 'add'; options: ToastAddOptions & { id: string } }
+  | { action: 'close'; id?: string }
+  | { action: 'update'; id: string; updates: ToastUpdater };
 
 export const TOAST_MANAGER_SUBSCRIBE = Symbol('ToastManagerSubscribe');
 

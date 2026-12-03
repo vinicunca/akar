@@ -910,8 +910,7 @@ export function createAgent(options: AgentOptions = {}): Agent {
         return live().some(({ entry, parts }) =>
           entry !== found.entry
           && (fold(entry.adapter.component(entry.source)) === kind || fold(entry.adapter.component(entry.source)).endsWith(`-${kind}`) || words.every((word) => wordsOf(entry.label ?? '').includes(` ${word} `)))
-          && parts.some(({ el }) => found.parts.some((part) => el !== part.el && el.contains(part.el))),
-        );
+          && parts.some(({ el }) => found.parts.some((part) => el !== part.el && el.contains(part.el))));
       },
     };
   };
@@ -1300,12 +1299,9 @@ export function createAgent(options: AgentOptions = {}): Agent {
         ? `${press.pressed}, after opening ${entry.ref}`
         : press.pressed;
       const closed = adapter.keys.includes('open') && entry.alive && !isOpen(entry);
-      return {
-        ref: entry.ref,
-        result: `${pressed}${closed && press.opened
-          ? `. ${entry.ref} is closed now.`
-          : '.'}`,
-      };
+      return { ref: entry.ref, result: `${pressed}${closed && press.opened
+        ? `. ${entry.ref} is closed now.`
+        : '.'}` };
     }
     if (disabled || !can(entry, action)) {
       throw new Error(`${component.component} ${entry.ref} takes no ${action} now. It takes: ${actions.join(', ') || 'nothing'}.${actions.includes('press')

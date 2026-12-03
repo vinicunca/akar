@@ -94,8 +94,7 @@ export function getNextMatch<T>(
     wrappedValues = wrappedValues.filter((v) => v !== currentMatch);
   }
   const nextMatch = wrappedValues.find((value) =>
-    getText(value).toLowerCase().startsWith(normalizedSearch.toLowerCase()),
-  );
+    getText(value).toLowerCase().startsWith(normalizedSearch.toLowerCase()));
   return nextMatch !== currentMatch
     ? nextMatch
     : undefined;

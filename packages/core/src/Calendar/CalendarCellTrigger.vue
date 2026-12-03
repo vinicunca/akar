@@ -64,8 +64,7 @@ const labelText = computed(() => {
 });
 
 const isUnavailable = computed(() =>
-  rootContext.isDateUnavailable?.(props.day) ?? false,
-);
+  rootContext.isDateUnavailable?.(props.day) ?? false);
 const isDateToday = computed(() => {
   return isToday(props.day, getLocalTimeZone());
 });
@@ -74,8 +73,7 @@ const isOutsideView = computed(() => {
 });
 
 const isOutsideVisibleView = computed(() =>
-  rootContext.isOutsideVisibleView(props.day),
-);
+  rootContext.isOutsideVisibleView(props.day));
 
 const isDisabled = computed(() => rootContext.isDateDisabled(props.day) || (rootContext.disableDaysOutsideCurrentView.value && isOutsideView.value));
 

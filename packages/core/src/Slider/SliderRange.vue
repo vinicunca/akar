@@ -17,8 +17,7 @@ const orientation = injectSliderOrientationContext();
 
 useForwardExpose();
 const percentages = computed(() => rootContext.currentModelValue.value.map((value) =>
-  convertValueToPercentage(value, rootContext.min.value, rootContext.max.value),
-));
+  convertValueToPercentage(value, rootContext.min.value, rootContext.max.value)));
 
 const offsetStart = computed(() => rootContext.currentModelValue.value.length > 1
   ? Math.min(...percentages.value!)

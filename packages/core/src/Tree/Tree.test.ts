@@ -451,8 +451,7 @@ describe('given a Tree with disabled items', () => {
               disabled: disabledKeys.includes(item._id),
             }, {
               default: () => item.value.title,
-            }),
-          ),
+            })),
         });
       },
     }), { attachTo: document.body });
@@ -546,8 +545,7 @@ describe('given a Tree with a text field inside an item', () => {
                 }
                 return h('span', item.value.title);
               },
-            ),
-          ),
+            )),
         },
       );
     },
@@ -642,8 +640,7 @@ describe('given a Tree with `loop`', () => {
           default: ({ flattenItems }: any) => flattenItems.map((item: any) =>
             h(TreeItem as any, { key: item._id, ...item.bind }, {
               default: () => item.value.title,
-            }),
-          ),
+            })),
         });
       },
     }), { attachTo: document.body });
@@ -825,8 +822,7 @@ describe('given a Tree with a controlled `expanded`', () => {
           default: ({ flattenItems }: any) => flattenItems.map((item: any) =>
             h(TreeItem as any, { key: item._id, ...item.bind }, {
               default: () => item.value.title,
-            }),
-          ),
+            })),
         });
       },
     }), {

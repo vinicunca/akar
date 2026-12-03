@@ -70,8 +70,7 @@ const open = computed(() =>
   rootContext.isSingle.value
     ? props.value === rootContext.modelValue.value
     : Array.isArray(rootContext.modelValue.value)
-      && rootContext.modelValue.value.includes(props.value),
-);
+      && rootContext.modelValue.value.includes(props.value));
 
 const disabled = computed(() => {
   return (rootContext.disabled.value || props.disabled);
@@ -80,8 +79,7 @@ const disabled = computed(() => {
 const dataDisabled = computed(() => (disabled.value ? '' : undefined));
 
 const dataState = computed(() =>
-  open.value ? AccordionItemState.Open : AccordionItemState.Closed,
-);
+  open.value ? AccordionItemState.Open : AccordionItemState.Closed);
 
 defineExpose({ open, dataDisabled });
 const { currentRef, currentElement } = useForwardExpose();

@@ -110,8 +110,7 @@ function handlePointerDownOutside(ev: PointerDownOutsideEvent) {
   if (!ev.defaultPrevented) {
     const target = ev.target as HTMLElement;
     const isTrigger = getItems().some((i) =>
-      i.ref.contains(target),
-    );
+      i.ref.contains(target));
     const isRootViewport
       = menuContext.isRootMenu && menuContext.viewport.value?.contains(target);
 
@@ -135,8 +134,7 @@ watchEffect((cleanupFn) => {
     content.addEventListener(EVENT_ROOT_CONTENT_DISMISS, handleClose);
 
     cleanupFn(() =>
-      content.removeEventListener(EVENT_ROOT_CONTENT_DISMISS, handleClose),
-    );
+      content.removeEventListener(EVENT_ROOT_CONTENT_DISMISS, handleClose));
   }
 });
 

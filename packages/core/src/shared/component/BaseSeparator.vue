@@ -33,20 +33,17 @@ function isValidOrientation(orientation: any): orientation is DataOrientation {
 const computedOrientation = computed(() =>
   isValidOrientation(props.orientation)
     ? props.orientation
-    : 'horizontal',
-);
+    : 'horizontal');
 // `aria-orientation` defaults to `horizontal` so we only need it if `orientation` is vertical
 const ariaOrientation = computed(() =>
   computedOrientation.value === 'vertical'
     ? props.orientation
-    : undefined,
-);
+    : undefined);
 
 const semanticProps = computed(() =>
   props.decorative
     ? { role: 'none' }
-    : { 'aria-orientation': ariaOrientation.value, 'role': 'separator' },
-);
+    : { 'aria-orientation': ariaOrientation.value, 'role': 'separator' });
 </script>
 
 <template>

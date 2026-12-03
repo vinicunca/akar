@@ -526,8 +526,7 @@ describe('given typing on a Select trigger', () => {
               ...itemProps(option),
             }, () => withItemText
               ? h(SelectItemText, () => label(option))
-              : label(option)),
-          ))),
+              : label(option))))),
         ]);
       },
     }), { attachTo: document.body });
@@ -741,8 +740,7 @@ describe('given a Select value that no longer matches a mounted option', () => {
         }, () => [
           h(SelectTrigger, { 'aria-label': 'Fruit' }, () => h(SelectValue, { placeholder })),
           h(SelectPortal, null, () => h(SelectContent, { forceMount: initial.forceMount, position: 'popper' }, () => h(SelectViewport, null, () => options.value.map((fruit) =>
-            h(SelectItem, { key: fruit, value: fruit }, () => h(SelectItemText, null, () => fruit)),
-          )))),
+            h(SelectItem, { key: fruit, value: fruit }, () => h(SelectItemText, null, () => fruit)))))),
         ]);
       },
     });
@@ -909,8 +907,7 @@ describe('given an initially disabled, open Select', () => {
         return () => h(SelectRoot, { open: true, disabled: disabled.value }, () =>
           h(SelectContent, { position: 'popper' }, () => [
             h(SelectViewport, () => ['Apple', 'Orange'].map((value) =>
-              h(SelectItem, { value }, () => h(SelectItemText, () => value)),
-            )),
+              h(SelectItem, { value }, () => h(SelectItemText, () => value)))),
             h(ContentProbe),
           ]));
       },
@@ -941,8 +938,7 @@ describe('given SelectItem slot props and SelectItemIndicator', () => {
               h('span', { 'data-testid': `label-${value}` }, String(selected)),
               h(SelectItemIndicator, { 'forceMount': forceMount, 'data-testid': `indicator-${value}` }, () => '✓'),
             ],
-          }),
-        ))));
+          })))));
       },
     }), { attachTo: document.body });
     return { wrapper, modelValue };
@@ -994,8 +990,7 @@ describe('given Select with `loop`', () => {
       setup() {
         return () => h(SelectRoot, { open: true }, () =>
           h(SelectContent, props, () => h(SelectViewport, () => ['a', 'b', 'c'].map((value) =>
-            h(SelectItem, { value }, () => h(SelectItemText, () => value)),
-          ))));
+            h(SelectItem, { value }, () => h(SelectItemText, () => value))))));
       },
     }), { attachTo: document.body });
     return {
@@ -1219,8 +1214,7 @@ function mountFruitsInForm(modelValue: { value: unknown }, rootProps: Record<str
         }, () => [
           h(SelectTrigger, () => h(SelectValue)),
           h(SelectContent, () => h(SelectViewport, () => items.map((value) =>
-            h(SelectItem, { value }, () => h(SelectItemText, () => JSON.stringify(value))),
-          ))),
+            h(SelectItem, { value }, () => h(SelectItemText, () => JSON.stringify(value)))))),
         ]),
       ]);
     },
@@ -1319,8 +1313,7 @@ describe('given a multiple Select in a form', () => {
           }, () => [
             h(SelectTrigger, () => h(SelectValue)),
             h(SelectContent, () => h(SelectViewport, () => ['apple', 'banana', 'cherry'].map((value) =>
-              h(SelectItem, { value }, () => h(SelectItemText, () => value)),
-            ))),
+              h(SelectItem, { value }, () => h(SelectItemText, () => value))))),
           ]),
         ]);
       },
