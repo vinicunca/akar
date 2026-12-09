@@ -6,6 +6,7 @@ import { mount } from '@vue/test-utils';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { defineComponent, h, nextTick } from 'vue';
+import { mockViewportSize } from '@/test';
 import ScrollAreaCorner from './ScrollAreaCorner.vue';
 import ScrollAreaRoot from './ScrollAreaRoot.vue';
 import ScrollAreaScrollbar from './ScrollAreaScrollbar.vue';
@@ -77,6 +78,7 @@ describe('given a virtualized ScrollArea', () => {
   let virtualizerOffset = 0;
 
   beforeAll(() => {
+    const restoreViewportSize = mockViewportSize('[data-akar-scroll-area-viewport]', 200, 200);
     window.HTMLElement.prototype.getBoundingClientRect = function () {
       const top = this.hasAttribute('data-akar-virtualizer')
         ? virtualizerOffset
@@ -93,6 +95,7 @@ describe('given a virtualized ScrollArea', () => {
         toJSON() {},
       };
     };
+    return restoreViewportSize;
   });
 
   afterEach(() => {
@@ -214,7 +217,6 @@ describe('given a virtualized ScrollArea', () => {
     viewport.scrollTo = scrollTo;
     // jsdom has no layout, and the virtualizer clamps to the scrollable range
     Object.defineProperty(viewport, 'scrollWidth', { value: 2500 });
-    Object.defineProperty(viewport, 'clientWidth', { value: 200 });
 
     wrapper.findComponent(ScrollAreaVirtualizer).vm.virtualizer.scrollToOffset(500);
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: -500 }));

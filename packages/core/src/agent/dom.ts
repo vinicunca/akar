@@ -335,8 +335,7 @@ export function isSecret(elements: Array<Element>) {
     || !!closestMarked(el, '[data-agent-secret]')
     // A PinInput's boxes, even read as plain fields by a bridge made after it mounted.
     || el.hasAttribute('data-akar-pin-input')
-    || SECRET_FIELD.test(`${el.getAttribute('type') ?? ''} ${el.getAttribute('autocomplete') ?? ''}`),
-  );
+    || SECRET_FIELD.test(`${el.getAttribute('type') ?? ''} ${el.getAttribute('autocomplete') ?? ''}`));
 }
 
 // A password a show toggle turned into text, or one a \`v-if\` swapped for a text field with its id or name,

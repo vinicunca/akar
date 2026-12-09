@@ -6,7 +6,7 @@ import { axe } from 'vitest-axe';
 import { computed, defineComponent, h, nextTick, ref } from 'vue';
 import { ColorSwatchPickerRoot } from '@/ColorSwatchPicker';
 import { ComboboxRoot } from '@/Combobox';
-import { handleSubmit } from '@/test';
+import { handleSubmit, mockViewportSize } from '@/test';
 import { ListboxContent, ListboxFilter, ListboxItem, ListboxItemIndicator, ListboxRoot, ListboxVirtualizer } from '.';
 import Listbox from './story/_Listbox.vue';
 
@@ -242,27 +242,7 @@ describe('given a virtualized Listbox on initial mount', () => {
     disconnect() {}
   };
 
-  // jsdom reports zero-sized rects, so `@tanstack/virtual-core` would render no
-  // items. Give the virtualizer a non-zero viewport so items actually mount.
-  const originalGetBoundingClientRect = window.HTMLElement.prototype.getBoundingClientRect;
-  beforeAll(() => {
-    window.HTMLElement.prototype.getBoundingClientRect = function () {
-      return {
-        width: 200,
-        height: 200,
-        top: 0,
-        left: 0,
-        right: 200,
-        bottom: 200,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      };
-    };
-  });
-  afterAll(() => {
-    window.HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
-  });
+  beforeAll(() => mockViewportSize('[role="listbox"]', 200, 200));
 
   const VirtualListbox = defineComponent({
     props: {
@@ -837,20 +817,7 @@ describe('given ListboxItem with reactive fallthrough attrs', () => {
   });
 
   it('should re-render a surviving virtualizer row when filtering shrinks the options', async () => {
-    const originalGetBoundingClientRect = window.HTMLElement.prototype.getBoundingClientRect;
-    window.HTMLElement.prototype.getBoundingClientRect = function () {
-      return {
-        width: 200,
-        height: 200,
-        top: 0,
-        left: 0,
-        right: 200,
-        bottom: 200,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      } as DOMRect;
-    };
+    const restoreViewportSize = mockViewportSize('[role="listbox"]', 200, 200);
 
     try {
       const options = ref([
@@ -888,7 +855,7 @@ describe('given ListboxItem with reactive fallthrough attrs', () => {
       expect(survivor.attributes('data-testid')).toBe('option-default');
       expect(survivor.attributes('aria-setsize')).toBe('1');
     } finally {
-      window.HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+      restoreViewportSize();
     }
   });
 });
@@ -1103,8 +1070,7 @@ describe('given ListboxItem slot props and ListboxItemIndicator', () => {
               h('span', { 'data-testid': `label-${value}` }, `${value}:${selected}`),
               h(ListboxItemIndicator, { 'forceMount': forceMount, 'data-testid': `indicator-${value}` }, () => '✓'),
             ],
-          }),
-        )));
+          }))));
       },
     }), { attachTo: document.body });
   }
@@ -1155,26 +1121,7 @@ describe('given a Listbox driven by `highlightItem` from a sibling input', () =>
     disconnect() {}
   };
 
-  const originalGetBoundingClientRect = window.HTMLElement.prototype.getBoundingClientRect;
-  beforeAll(() => {
-    // jsdom reports zero-sized rects; give the virtualizer a viewport so its items mount.
-    window.HTMLElement.prototype.getBoundingClientRect = function () {
-      return {
-        width: 200,
-        height: 200,
-        top: 0,
-        left: 0,
-        right: 200,
-        bottom: 200,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      };
-    };
-  });
-  afterAll(() => {
-    window.HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
-  });
+  beforeAll(() => mockViewportSize('[role="listbox"]', 200, 200));
 
   const options = Array.from({ length: 50 }, (_, i) => `Item ${i}`);
 
@@ -1475,25 +1422,7 @@ describe('given a virtualized multiple Listbox with `max`', () => {
     disconnect() {}
   };
 
-  const originalGetBoundingClientRect = window.HTMLElement.prototype.getBoundingClientRect;
-  beforeAll(() => {
-    window.HTMLElement.prototype.getBoundingClientRect = function () {
-      return {
-        width: 200,
-        height: 200,
-        top: 0,
-        left: 0,
-        right: 200,
-        bottom: 200,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      };
-    };
-  });
-  afterAll(() => {
-    window.HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
-  });
+  beforeAll(() => mockViewportSize('[role="listbox"]', 200, 200));
 
   const options = Array.from({ length: 10 }, (_, i) => `Item ${i}`);
   const onInvalid = vi.fn();

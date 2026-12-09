@@ -317,8 +317,7 @@ describe('given a Popover with content event listeners', () => {
     (['Escape', 'outside click', 'trigger click'] as Array<CloseBy>)
       // A modal popover makes everything outside inert, so its trigger cannot be clicked
       .filter((by) => !(modal && by === 'trigger click'))
-      .map((by) => ({ modal, by })),
-  );
+      .map((by) => ({ modal, by })));
 
   it.each(cases)('should emit each auto focus event once per open and close with modal=$modal closing by $by', async ({ modal, by }) => {
     const { wrapper, counts } = setup(modal);

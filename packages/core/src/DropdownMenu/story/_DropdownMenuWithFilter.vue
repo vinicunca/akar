@@ -29,8 +29,7 @@ const filteredItems = computed(() => {
     return items;
   }
   return items.filter((item) =>
-    item.label.toLowerCase().includes(filterText.value.toLowerCase()),
-  );
+    item.label.toLowerCase().includes(filterText.value.toLowerCase()));
 });
 
 defineExpose({

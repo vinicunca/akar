@@ -2,7 +2,7 @@
 import type { Ref } from 'vue';
 import type { PrimitiveProps } from '@/Primitive';
 import type { AcceptableValue, Direction } from '@/shared/types';
-import { useVModel } from '@vueuse/core';
+import { useEventListener, useVModel } from '@vueuse/core';
 import { createAkarContext, getActiveElement, useDirection, useForwardExpose, useTypeahead } from '@/shared';
 
 export type TagGroupSelectionMode = 'none' | 'single' | 'multiple';
@@ -325,6 +325,11 @@ function handleFocusout(event: FocusEvent) {
   fieldContext?.handleControlBlur();
 }
 
+// Vue's bubbling listener can skip an event stamped by a row listener in the
+// same millisecond the group mounted. Listen natively so the field sees it.
+useEventListener(currentElement, 'focusin', handleFocusin);
+useEventListener(currentElement, 'focusout', handleFocusout);
+
 let unregisterControl: (() => void) | undefined;
 onMounted(() => {
   unregisterControl = fieldContext?.registerControl({
@@ -378,8 +383,6 @@ provideRovingFocusNoActiveItem(() => true);
       :data-empty="isEmpty ? '' : undefined"
       :dir="dir"
       @keydown="handleKeydown"
-      @focusin="handleFocusin"
-      @focusout="handleFocusout"
     >
       <slot :model-value="modelValue" />
     </Primitive>

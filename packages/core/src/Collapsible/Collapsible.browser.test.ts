@@ -44,8 +44,7 @@ function mountList(defaultOpen = false, contentClass = 'content') {
         h(CollapsibleRoot, { key: item, defaultOpen }, () => [
           h(CollapsibleTrigger, { 'data-testid': `trigger-${item}` }, () => item),
           h(CollapsibleContent, { 'class': contentClass, 'data-testid': `content-${item}` }, () => `Content ${item}`),
-        ]),
-      ));
+        ])));
     },
   });
   const wrapper = mount(Fixture, { attachTo: document.body });

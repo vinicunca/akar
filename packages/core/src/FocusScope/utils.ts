@@ -175,16 +175,14 @@ function isSameRadioGroup(a: Element | null, b: Element | null) {
  */
 export function keepRadioTabStops(candidates: Array<HTMLElement>, container: HTMLElement) {
   const checkedRadios = candidates.filter((candidate): candidate is HTMLInputElement =>
-    isRadioInput(candidate) && candidate.checked && candidate.name !== '' && !isHidden(candidate, { upTo: container }),
-  );
+    isRadioInput(candidate) && candidate.checked && candidate.name !== '' && !isHidden(candidate, { upTo: container }));
   if (!checkedRadios.length) {
     return candidates;
   }
   const focusedElement = getActiveElement();
   return candidates.filter((candidate) =>
     !isRadioInput(candidate) || candidate === focusedElement || checkedRadios.includes(candidate)
-    || !checkedRadios.some((checked) => isSameRadioGroup(checked, candidate)),
-  );
+    || !checkedRadios.some((checked) => isSameRadioGroup(checked, candidate)));
 }
 
 /**

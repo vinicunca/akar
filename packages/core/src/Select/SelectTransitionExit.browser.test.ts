@@ -44,8 +44,7 @@ describe.each(['item-aligned', 'popper'] as const)('given a Select with position
         : undefined,
       style: 'width: 200px; background: white;',
     }, () => h(SelectViewport, () => ITEMS.map((value) =>
-      h(SelectItem, { value, 'data-testid': value }, () => h(SelectItemText, () => value)),
-    )));
+      h(SelectItem, { value, 'data-testid': value }, () => h(SelectItemText, () => value)))));
     wrapper = mount(defineComponent({
       setup() {
         return () => h('div', { style: 'padding: 200px 40px' }, [

@@ -4,25 +4,25 @@ import { defineComponent, getCurrentInstance, h, toRaw } from 'vue';
 import { ariaDisabledAttr } from '@/shared';
 import { renderSlotChild } from './Slot';
 
-export type AsTag
-  = | 'a'
-    | 'button'
-    | 'div'
-    | 'form'
-    | 'h2'
-    | 'h3'
-    | 'img'
-    | 'input'
-    | 'label'
-    | 'li'
-    | 'nav'
-    | 'ol'
-    | 'p'
-    | 'span'
-    | 'svg'
-    | 'ul'
-    | 'template'
-    | ({} & string); // any other string
+export type AsTag =
+  | 'a'
+  | 'button'
+  | 'div'
+  | 'form'
+  | 'h2'
+  | 'h3'
+  | 'img'
+  | 'input'
+  | 'label'
+  | 'li'
+  | 'nav'
+  | 'ol'
+  | 'p'
+  | 'span'
+  | 'svg'
+  | 'ul'
+  | 'template'
+  | ({} & string); // any other string
 
 export interface PrimitiveProps {
   /**

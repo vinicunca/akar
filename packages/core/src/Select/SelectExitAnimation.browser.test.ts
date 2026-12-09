@@ -68,8 +68,7 @@ describe('given a Select whose content animates with CSS, in a real browser', ()
             }, () =>
               h(SelectViewport, () => ITEMS.map((value) =>
                 h(SelectItem, { value, 'data-testid': value, 'style': 'display: block; height: 36px; padding: 0 12px; line-height: 36px' }, () =>
-                  h(SelectItemText, { 'data-testid': `${value}-text` }, () => value)),
-              )))),
+                  h(SelectItemText, { 'data-testid': `${value}-text` }, () => value)))))),
           ]),
           h('button', { 'data-testid': 'outside', 'style': 'position: fixed; right: 0; bottom: 0' }, 'outside'),
         ]);

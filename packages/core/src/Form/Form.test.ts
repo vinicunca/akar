@@ -1,6 +1,6 @@
 import { sleep } from '@vinicunca/perkakas';
 import { mount } from '@vue/test-utils';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { nextTick } from 'vue';
 import { CheckboxRoot } from '@/Checkbox';
@@ -806,6 +806,11 @@ describe('given required non-native controls in a Form', () => {
   });
 
   it('reports TagGroup focus to the field and validates it on blur', async () => {
+    // A parent can mount a TagGroup and focus its first row in the same millisecond.
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now());
+    onTestFinished(() => {
+      clock.mockRestore();
+    });
     const wrapper = mount({
       components: { ...components, TagGroupRoot, TagGroupItem },
       template: `
@@ -818,11 +823,14 @@ describe('given required non-native controls in a Form', () => {
           <button type="button">After</button>
         </FormRoot>
       `,
+      mounted() {
+        const form = this.$el as HTMLElement;
+        form.querySelector<HTMLElement>('[role="row"]')!.focus();
+      },
     }, { attachTo: document.body });
     const field = wrapper.getComponent(FieldRoot);
     const tag = wrapper.get<HTMLElement>('[role="row"]');
 
-    tag.element.focus();
     await nextTick();
     expect(field.attributes('data-focused')).toBe('');
 

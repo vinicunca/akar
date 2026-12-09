@@ -62,8 +62,7 @@ watch(position, (value) => rootContext.onContentPositionChange(contentId, value)
 
 const isEmpty = computed(() => rootContext.ignoreFilter.value
   ? rootContext.allItems.value.size === 0
-  : rootContext.filterState.value.count === 0,
-);
+  : rootContext.filterState.value.count === 0);
 
 const { forwardRef, currentElement } = useForwardExpose();
 useContentId(rootContext, currentElement);
@@ -96,11 +95,11 @@ const popperStyle = {
   // Ensure border-box for floating-ui calculations
   'boxSizing': 'border-box',
   '--akar-combobox-content-transform-origin':
-        'var(--akar-popper-transform-origin)',
+    'var(--akar-popper-transform-origin)',
   '--akar-combobox-content-available-width':
-        'var(--akar-popper-available-width)',
+    'var(--akar-popper-available-width)',
   '--akar-combobox-content-available-height':
-        'var(--akar-popper-available-height)',
+    'var(--akar-popper-available-height)',
   '--akar-combobox-trigger-width': 'var(--akar-popper-anchor-width)',
   '--akar-combobox-trigger-height': 'var(--akar-popper-anchor-height)',
 };

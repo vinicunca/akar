@@ -75,14 +75,30 @@
   "types": "./dist/index.d.ts",
   "typesVersions": {
     "*": {
-      "internal": ["./dist/internal.d.ts"],
-      "constant": ["./dist/constant.d.ts"],
-      "date": ["./dist/date.d.ts"],
-      "agent": ["./dist/agent.d.ts"],
-      "namespaced": ["./dist/namespaced/index.d.cts"],
-      "nuxt": ["./dist/nuxt/index.d.cts"],
-      "resolver": ["./dist/resolver/index.d.cts"],
-      "vapor": ["./dist/vapor/index.d.ts"]
+      "internal": [
+        "./dist/internal.d.ts"
+      ],
+      "constant": [
+        "./dist/constant.d.ts"
+      ],
+      "date": [
+        "./dist/date.d.ts"
+      ],
+      "agent": [
+        "./dist/agent.d.ts"
+      ],
+      "namespaced": [
+        "./dist/namespaced/index.d.cts"
+      ],
+      "nuxt": [
+        "./dist/nuxt/index.d.cts"
+      ],
+      "resolver": [
+        "./dist/resolver/index.d.cts"
+      ],
+      "vapor": [
+        "./dist/vapor/index.d.ts"
+      ]
     }
   },
   "files": [
@@ -124,16 +140,16 @@
   "dependencies": {
     "@floating-ui/vue": "^2.0.1",
     "@internationalized/date": "^3.12.4",
-    "@internationalized/number": "^3.6.9",
-    "@tanstack/vue-virtual": "3.12.0",
-    "@vinicunca/perkakas": "1.19.1",
-    "@vueuse/core": "^15.0.0",
-    "@vueuse/shared": "^15.0.0",
-    "aria-hidden": "^1.2.4",
+    "@internationalized/number": "^3.6.10",
+    "@tanstack/vue-virtual": "3.13.58",
+    "@vinicunca/perkakas": "1.21.0",
+    "@vueuse/core": "^15.1.0",
+    "@vueuse/shared": "^15.1.0",
+    "aria-hidden": "^1.2.6",
     "defu": "^6.1.7"
   },
   "devDependencies": {
-    "@iconify/vue": "^5.0.4",
+    "@iconify/vue": "^5.0.6",
     "@size-limit/esbuild": "^14.3.0",
     "@size-limit/file": "^14.3.0",
     "@testing-library/dom": "^10.4.2",
@@ -146,7 +162,7 @@
     "@vitejs/plugin-vue": "^6.0.11",
     "@vitest/browser-playwright": "^5.1.1",
     "@vitest/coverage-istanbul": "^5.1.1",
-    "@vue/server-renderer": "^3.5.46",
+    "@vue/server-renderer": "^3.5.47",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "jsdom": "^31.0.1",
@@ -154,11 +170,11 @@
     "size-limit": "^14.3.0",
     "tsdown": "^0.12.9",
     "vite": "^8.3.8",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "vitest-axe": "0.1.0",
     "vitest-canvas-mock": "^1.2.0",
-    "vue": "3.5.46",
+    "vue": "3.5.47",
     "vue-tsc": "3.3.14",
-    "vue-vapor": "npm:vue@3.6.0-rc.17"
+    "vue-vapor": "npm:vue@3.6.0-rc.18"
   }
 }

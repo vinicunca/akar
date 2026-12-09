@@ -1107,9 +1107,7 @@ const cases = Object.entries(families).flatMap(([, family]) =>
         place,
         markName,
         mark,
-      })),
-  ),
-);
+      }))));
 
 describe('agent contract', () => {
   it('covers every family, placement and mark', () => {

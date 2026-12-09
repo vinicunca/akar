@@ -133,8 +133,7 @@ function handleKeydown(ev: KeyboardEvent) {
   }
 
   const itemsArray = getItems().filter((i) =>
-    i.ref.parentElement?.hasAttribute('data-menu-item'),
-  ).map((i) => i.ref);
+    i.ref.parentElement?.hasAttribute('data-menu-item')).map((i) => i.ref);
 
   // prevent triggering when the focus is on link
   if (!itemsArray.includes(currentFocus)) {

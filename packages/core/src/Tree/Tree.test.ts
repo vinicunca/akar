@@ -1,9 +1,10 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
 import { KEY_CODES } from '@vinicunca/perkakas';
 import { mount } from '@vue/test-utils';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { defineComponent, h, nextTick, ref } from 'vue';
+import { mockViewportSize } from '@/test';
 import { TreeItem, TreeRoot, TreeVirtualizer } from '.';
 import Tree from './story/_Tree.vue';
 
@@ -450,8 +451,7 @@ describe('given a Tree with disabled items', () => {
               disabled: disabledKeys.includes(item._id),
             }, {
               default: () => item.value.title,
-            }),
-          ),
+            })),
         });
       },
     }), { attachTo: document.body });
@@ -545,8 +545,7 @@ describe('given a Tree with a text field inside an item', () => {
                 }
                 return h('span', item.value.title);
               },
-            ),
-          ),
+            )),
         },
       );
     },
@@ -641,8 +640,7 @@ describe('given a Tree with `loop`', () => {
           default: ({ flattenItems }: any) => flattenItems.map((item: any) =>
             h(TreeItem as any, { key: item._id, ...item.bind }, {
               default: () => item.value.title,
-            }),
-          ),
+            })),
         });
       },
     }), { attachTo: document.body });
@@ -678,8 +676,6 @@ describe('given a Tree with `loop`', () => {
   });
 
   describe('when virtualized', () => {
-    // jsdom reports zero-sized rects, so give the virtualizer a viewport to render into.
-    const originalGetBoundingClientRect = window.HTMLElement.prototype.getBoundingClientRect;
     beforeAll(() => {
       window.HTMLElement.prototype.scrollTo = vi.fn();
       globalThis.ResizeObserver ??= class ResizeObserver {
@@ -687,22 +683,7 @@ describe('given a Tree with `loop`', () => {
         unobserve() {}
         disconnect() {}
       };
-      window.HTMLElement.prototype.getBoundingClientRect = function () {
-        return {
-          width: 200,
-          height: 200,
-          top: 0,
-          left: 0,
-          right: 200,
-          bottom: 200,
-          x: 0,
-          y: 0,
-          toJSON() {},
-        };
-      };
-    });
-    afterAll(() => {
-      window.HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+      return mockViewportSize('[role="tree"]', 200, 200);
     });
 
     async function press(key: string, init: KeyboardEventInit = {}) {
@@ -828,8 +809,7 @@ describe('given a Tree with a controlled `expanded`', () => {
           default: ({ flattenItems }: any) => flattenItems.map((item: any) =>
             h(TreeItem as any, { key: item._id, ...item.bind }, {
               default: () => item.value.title,
-            }),
-          ),
+            })),
         });
       },
     }), {

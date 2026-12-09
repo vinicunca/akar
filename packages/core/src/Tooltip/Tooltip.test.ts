@@ -31,8 +31,7 @@ describe('given default Tooltip', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     wrapper = mount(Tooltip, { attachTo: document.body });
-  },
-  );
+  });
 
   afterEach(async () => {
     wrapper.unmount();

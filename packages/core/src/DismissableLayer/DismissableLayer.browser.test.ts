@@ -41,8 +41,7 @@ function select(id: string, trigger: Record<string, unknown>, root: Record<strin
     h(SelectTrigger, trigger, () => h(SelectValue, { placeholder: 'none' })),
     h(SelectPortal, () => h(SelectContent, { 'data-testid': `${id}-content`, 'position': 'popper', ...content }, () =>
       h(SelectViewport, () => ['one', 'two'].map((value) =>
-        h(SelectItem, { value, 'data-testid': `${id}-${value}` }, () => h(SelectItemText, () => value)),
-      )))),
+        h(SelectItem, { value, 'data-testid': `${id}-${value}` }, () => h(SelectItemText, () => value)))))),
   ]);
 }
 

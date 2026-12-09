@@ -922,8 +922,7 @@ export function createAgent(options: AgentOptions = {}): Agent {
         return live().some(({ entry, parts }) =>
           entry !== found.entry
           && (fold(entry.adapter.component(entry.source)) === kind || fold(entry.adapter.component(entry.source)).endsWith(`-${kind}`) || words.every((word) => wordsOf(entry.label ?? '').includes(` ${word} `)))
-          && parts.some(({ el }) => found.parts.some((part) => el !== part.el && el.contains(part.el))),
-        );
+          && parts.some(({ el }) => found.parts.some((part) => el !== part.el && el.contains(part.el))));
       },
     };
   };

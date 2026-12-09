@@ -165,8 +165,7 @@ function mountFilteringListbox({
                       event.preventDefault();
                     }
                   },
-                }, () => option),
-              )),
+                }, () => option))),
             ])
           : null,
         h('button', { 'data-testid': 'after' }, 'After'),
@@ -205,8 +204,7 @@ function mountObjectFilteringListbox() {
             selected.value = value;
           },
         }, () => h(ListboxContent, { 'aria-label': 'Fruits', 'data-testid': 'object-content' }, () => shown.value.map((option) =>
-          h(ListboxItem, { key: option.id, value: option }, () => option.label),
-        ))),
+          h(ListboxItem, { key: option.id, value: option }, () => option.label)))),
         h('button', { 'data-testid': 'after' }, 'After'),
       ]);
     },

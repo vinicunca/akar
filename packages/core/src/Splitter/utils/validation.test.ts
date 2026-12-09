@@ -18,7 +18,6 @@ describe('validatePanelGroupLayout', () => {
       validatePanelGroupLayout({
         layout: [50, 50],
         panelConstraints: [],
-      }),
-    ).toThrow('Invalid 0 panel layout');
+      })).toThrow('Invalid 0 panel layout');
   });
 });

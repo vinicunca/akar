@@ -135,8 +135,7 @@ describe('navigationMenuViewport positioning in a real browser', () => {
     '1.5',
     '0.6, 1.5',
   ].flatMap((scale) =>
-    [false, true].flatMap((vertical) => alignments.map((align) => ({ scale, vertical, align }))),
-  );
+    [false, true].flatMap((vertical) => alignments.map((align) => ({ scale, vertical, align }))));
 
   it.each(cases)('aligns $align under scale($scale), vertical=$vertical', async ({ scale, vertical, align }) => {
     const { get, open } = mountMenu({ scale, align, vertical });
@@ -211,9 +210,7 @@ describe('navigationMenuViewport positioning in a real browser', () => {
       '1.5',
       '0.998, 1.002',
     ].flatMap((scale) =>
-      [false, true].flatMap((vertical) => ['leading', 'trailing'].map((edge) => ({ rootSize, scale, vertical, edge }))),
-    ),
-  );
+      [false, true].flatMap((vertical) => ['leading', 'trailing'].map((edge) => ({ rootSize, scale, vertical, edge })))));
 
   it.each(fractionalClamps)('clamps fractional $rootSize root at $edge edge under scale($scale), vertical=$vertical', async ({ rootSize, scale, vertical, edge }) => {
     const coordinate = vertical ? 'top' : 'left';
@@ -253,8 +250,7 @@ describe('navigationMenuViewport positioning in a real browser', () => {
 
   // Such a root has no size to derive a scale from; the position must still be set.
   const sizelessRoots = ['display: contents;', 'width: 0;', 'height: 0;'].flatMap((rootStyle) =>
-    [false, true].map((vertical) => ({ rootStyle, vertical })),
-  );
+    [false, true].map((vertical) => ({ rootStyle, vertical })));
 
   it.each(sizelessRoots)('positions the viewport for a root with "$rootStyle", vertical=$vertical', async ({ rootStyle, vertical }) => {
     const { get, open } = mountMenu({ rootStyle, vertical });

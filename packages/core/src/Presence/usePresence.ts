@@ -196,8 +196,7 @@ export function usePresence(
   });
 
   const isPresent = computed(() =>
-    ['mounted', 'unmountSuspended'].includes(state.value),
-  );
+    ['mounted', 'unmountSuspended'].includes(state.value));
 
   return {
     isPresent,

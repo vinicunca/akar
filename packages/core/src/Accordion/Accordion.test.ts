@@ -32,8 +32,7 @@ const AccordionHydrationFixture = defineComponent({
               h(AccordionHeader, () =>
                 h(AccordionTrigger, () => `Trigger ${item}`)),
               h(AccordionContent, () => `Content ${item}`),
-            ]),
-          ),
+            ])),
         ));
   },
 });

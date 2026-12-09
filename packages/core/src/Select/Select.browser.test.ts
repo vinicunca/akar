@@ -24,8 +24,7 @@ function mountSelect(initiallyDisabled: boolean) {
           h(SelectTrigger, { 'data-testid': 'trigger' }, () => h(SelectValue)),
           h(SelectPortal, () => h(SelectContent, { position: 'popper' }, () =>
             h(SelectViewport, () => ['apple', 'orange'].map((value) =>
-              h(SelectItem, { value, 'data-testid': value }, () => h(SelectItemText, () => value)),
-            )))),
+              h(SelectItem, { value, 'data-testid': value }, () => h(SelectItemText, () => value)))))),
         ]),
       ]);
     },
@@ -140,8 +139,7 @@ describe('given a Select used with a real pointer, in a real browser', () => {
                     originalEvents.push(event.detail.originalEvent);
                   },
                   'onClick': () => itemClicks.push(value),
-                }, () => h(SelectItemText, () => value)),
-              )))),
+                }, () => h(SelectItemText, () => value)))))),
           ]),
         ]);
       },
@@ -368,8 +366,7 @@ function mountPlaceholderSelect(defaultValue?: string, position: 'popper' | 'ite
       return () => h(SelectRoot, { defaultValue }, () => [
         h(SelectTrigger, { 'data-testid': 'trigger' }, () => h(SelectValue, { placeholder: PLACEHOLDER })),
         h(SelectPortal, null, () => h(SelectContent, { position }, () => h(SelectViewport, null, () => FRUITS.map((fruit) =>
-          h(SelectItem, { 'key': fruit, 'value': fruit, 'data-testid': `item-${fruit}` }, () => h(SelectItemText, null, () => fruit)),
-        )))),
+          h(SelectItem, { 'key': fruit, 'value': fruit, 'data-testid': `item-${fruit}` }, () => h(SelectItemText, null, () => fruit)))))),
       ]);
     },
   });
@@ -471,8 +468,7 @@ describe('given a multiple, required Select in a form, in a real browser', () =>
             h(SelectTrigger, { 'data-testid': 'trigger' }, () => h(SelectValue)),
             h(SelectPortal, () => h(SelectContent, { position: 'popper' }, () =>
               h(SelectViewport, () => ['apple', 'banana', 'cherry'].map((value) =>
-                h(SelectItem, { value, 'data-testid': value }, () => h(SelectItemText, () => value)),
-              )))),
+                h(SelectItem, { value, 'data-testid': value }, () => h(SelectItemText, () => value)))))),
           ]),
           h('button', { 'type': 'submit', 'data-testid': 'submit' }, 'Submit'),
         ]);

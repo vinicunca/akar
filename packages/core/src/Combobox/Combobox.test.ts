@@ -1,10 +1,10 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
 import { KEY_CODES, sleep } from '@vinicunca/perkakas';
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { defineComponent, h, inject, nextTick, reactive, ref, shallowRef } from 'vue';
-import { handleSubmit } from '@/test';
+import { handleSubmit, mockViewportSize } from '@/test';
 import { ComboboxAnchor, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxPortal, ComboboxRoot, ComboboxTrigger, ComboboxViewport, ComboboxVirtualizer } from '.';
 import Combobox from './story/_Combobox.vue';
 import ComboboxObject from './story/_ComboboxObject.vue';
@@ -851,27 +851,7 @@ describe('given a virtualized Combobox', () => {
     disconnect() {}
   };
 
-  // jsdom reports zero-sized rects, so `@tanstack/virtual-core` would render no
-  // items. Give the virtualizer a non-zero viewport so items actually mount.
-  const originalGetBoundingClientRect = window.HTMLElement.prototype.getBoundingClientRect;
-  beforeAll(() => {
-    window.HTMLElement.prototype.getBoundingClientRect = function () {
-      return {
-        width: 200,
-        height: 200,
-        top: 0,
-        left: 0,
-        right: 200,
-        bottom: 200,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      };
-    };
-  });
-  afterAll(() => {
-    window.HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
-  });
+  beforeAll(() => mockViewportSize('[data-akar-combobox-viewport]', 200, 200));
 
   const options = Array.from({ length: 100 }, (_, i) => ({ label: `Item ${i}`, value: i }));
 
@@ -1950,18 +1930,7 @@ describe('combobox highlight scrolling with popper positioning', () => {
   }
 
   async function mountVirtualPopperCombobox() {
-    const getBoundingClientRect = vi.spyOn(window.HTMLElement.prototype, 'getBoundingClientRect');
-    getBoundingClientRect.mockReturnValue({
-      width: 200,
-      height: 200,
-      top: 0,
-      left: 0,
-      right: 200,
-      bottom: 200,
-      x: 0,
-      y: 0,
-      toJSON() {},
-    });
+    mockViewportSize('[data-akar-combobox-viewport]', 200, 200);
 
     const wrapper = mount(VirtualPopperCombobox, {
       attachTo: document.body,

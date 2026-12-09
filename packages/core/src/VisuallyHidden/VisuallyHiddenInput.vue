@@ -17,8 +17,7 @@ const isFormArrayEmptyAndRequired = computed(() =>
   typeof props.value === 'object'
   && Array.isArray(props.value)
   && props.value.length === 0
-  && props.required,
-);
+  && props.required);
 
 const parsedValue = computed(() => {
   // if primitive value

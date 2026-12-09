@@ -84,8 +84,7 @@ const isOutsideView = computed(() => {
   return !isSameMonth(props.day, props.month);
 });
 const isOutsideVisibleView = computed(() =>
-  rootContext.isOutsideVisibleView(props.day),
-);
+  rootContext.isOutsideVisibleView(props.day));
 
 const isDisabled = computed(() => rootContext.isDateDisabled(props.day) || (rootContext.disableDaysOutsideCurrentView.value && isOutsideView.value));
 

@@ -30,13 +30,13 @@ export type DismissableLayerEmits = {
    * Event handler called when the focus moves outside of the `DismissableLayer`.
    * Can be prevented.
    */
-  focusOutside: [ event: FocusOutsideEvent];
+  focusOutside: [event: FocusOutsideEvent];
   /**
    * Event handler called when an interaction happens outside the `DismissableLayer`.
    * Specifically, when a `pointerdown` event happens outside or focus moves outside of it.
    * Can be prevented.
    */
-  interactOutside: [ event: PointerDownOutsideEvent | FocusOutsideEvent];
+  interactOutside: [event: PointerDownOutsideEvent | FocusOutsideEvent];
 };
 
 export type DismissableLayerPrivateEmits = DismissableLayerEmits & {
@@ -133,8 +133,7 @@ const isPointerEventsEnabled = computed(() => {
 // very interaction that opened it.
 const pointerDownOutside = usePointerDownOutside(async (event) => {
   const isPointerDownOnBranch = [...context.branches].some((branch) =>
-    branch?.contains(event.target as HTMLElement),
-  );
+    branch?.contains(event.target as HTMLElement));
 
   if (!isActive.value || isPointerDownOnBranch) {
     return;
@@ -151,8 +150,7 @@ const pointerDownOutside = usePointerDownOutside(async (event) => {
 // `pointerDownOutside`, the order a mouse press produces (see `runAfterTouchPress`).
 const focusOutside = useFocusOutside((event) => pointerDownOutside.runAfterTouchPress(() => {
   const isFocusInBranch = [...context.branches].some((branch) =>
-    branch?.contains(event.target as HTMLElement),
-  );
+    branch?.contains(event.target as HTMLElement));
 
   if (!isActive.value || isFocusInBranch) {
     return;
