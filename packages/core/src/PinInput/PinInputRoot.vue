@@ -171,6 +171,8 @@ useAgentRegistration('pin-input', agentContext, props);
   <Primitive
     v-bind="$attrs"
     :ref="forwardRef"
+    :as="as"
+    :as-child="asChild"
     :dir="dir"
     :data-complete="isCompleted ? '' : undefined"
     :data-disabled="disabled ? '' : undefined"

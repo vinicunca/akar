@@ -18,11 +18,14 @@ import {
   createContent,
   getDefaultDate,
   getSegmentElements,
+  getSnappedSegmentDate,
   initializeSegmentValues,
+  isSegmentDayValid,
   isSegmentNavigationKey,
   normalizeDateStep,
   normalizeHourCycle,
   syncSegmentValues,
+  useFieldSegmentElements,
   useSegmentNavigation,
 } from '@/shared/date';
 
@@ -95,8 +98,8 @@ export const [injectDateRangeFieldRootContext, provideDateRangeFieldRootContext]
 
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core';
-import { computed, nextTick, onMounted, ref, toRefs, watch } from 'vue';
-import { Primitive, usePrimitiveElement } from '@/Primitive';
+import { computed, ref, toRefs, watch } from 'vue';
+import { Primitive } from '@/Primitive';
 import { VisuallyHidden } from '@/VisuallyHidden';
 
 defineOptions({
@@ -128,15 +131,7 @@ const dir = useDirection(propDir);
 const formatter = useDateFormatter(locale.value, {
   hourCycle: normalizeHourCycle(props.hourCycle),
 });
-const { primitiveElement, currentElement: parentElement }
-  = usePrimitiveElement();
-const segmentElements = ref<Set<HTMLElement>>(new Set());
-
-onMounted(() => {
-  getSegmentElements(parentElement.value).forEach((item) => {
-    segmentElements.value.add(item as HTMLElement);
-  });
-});
+const { syncRoot, parentElement, segmentElements } = useFieldSegmentElements(locale, getSegmentElements);
 
 const modelValue = useVModel(props, 'modelValue', emits, {
   defaultValue: props.defaultValue ?? { start: undefined, end: undefined },
@@ -319,7 +314,7 @@ watch([startValue, locale], ([_startValue]) => {
     startSegmentValues.value = {
       ...syncSegmentValues({ value: _startValue, formatter }),
     };
-  } else if (Object.values(startSegmentValues.value).every((value) => value !== null) && _startValue === undefined) {
+  } else if (Object.values(startSegmentValues.value).every((value) => value !== null) && _startValue === undefined && isSegmentDayValid(placeholder.value, startSegmentValues.value)) {
     // If segment has null value, means that user modified it, thus do not reset the segmentValues
     startSegmentValues.value = { ...initialSegments };
   }
@@ -328,14 +323,6 @@ watch([startValue, locale], ([_startValue]) => {
 watch(locale, (value) => {
   if (formatter.getLocale() !== value) {
     formatter.setLocale(value);
-    // Locale changed, so we need to clear the segment elements and re-get them (different order)
-    // Get the focusable elements again on the next tick
-    nextTick(() => {
-      segmentElements.value.clear();
-      getSegmentElements(parentElement.value).forEach((item) => {
-        segmentElements.value.add(item as HTMLElement);
-      });
-    });
   }
 });
 
@@ -350,7 +337,7 @@ watch([endValue, locale], ([_endValue]) => {
     endSegmentValues.value = {
       ...syncSegmentValues({ value: _endValue, formatter }),
     };
-  } else if (Object.values(endSegmentValues.value).every((value) => value !== null) && _endValue === undefined) {
+  } else if (Object.values(endSegmentValues.value).every((value) => value !== null) && _endValue === undefined && isSegmentDayValid(placeholder.value, endSegmentValues.value)) {
     // If segment has null value, means that user modified it, thus do not reset the segmentValues
     endSegmentValues.value = { ...initialSegments };
   }
@@ -379,6 +366,37 @@ function handleKeydown(e: KeyboardEvent) {
   }
   if (e.key === KEY_CODES.ARROW_RIGHT) {
     nextFocusableSegment.value?.focus();
+  }
+}
+
+const SEGMENT_TYPE_ATTRIBUTE = 'data-akar-date-range-field-segment-type';
+
+// A typed day the month doesn't have (31 November) is kept, and that date held back,
+// while focus is in its half of the range: the month or year may be typed next. Once
+// focus leaves that half, for the other half or for outside the field, the day snaps to
+// the month's last day and the date is committed.
+function handleFocusout(event: FocusEvent) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+  const type = (event.target as HTMLElement | null)?.getAttribute?.(SEGMENT_TYPE_ATTRIBUTE);
+  if (type !== 'start' && type !== 'end') {
+    return;
+  }
+  const next = event.relatedTarget as HTMLElement | null;
+  if (next && parentElement.value?.contains(next) && next.getAttribute?.(SEGMENT_TYPE_ATTRIBUTE) === type) {
+    return;
+  }
+  const snapped = getSnappedSegmentDate(placeholder.value, type === 'start'
+    ? startSegmentValues.value
+    : endSegmentValues.value);
+  if (!snapped) {
+    return;
+  }
+  if (type === 'start') {
+    startValue.value = snapped.copy();
+  } else {
+    endValue.value = snapped.copy();
   }
 }
 
@@ -413,14 +431,18 @@ defineExpose({
 <template>
   <Primitive
     v-bind="$attrs"
-    ref="primitiveElement"
+    :as="as"
+    :as-child="asChild"
     role="group"
     :aria-disabled="disabled ? true : undefined"
     :data-disabled="disabled ? '' : undefined"
     :data-readonly="readonly ? '' : undefined"
     :data-invalid="isInvalid ? '' : undefined"
     :dir="dir"
+    @vue:mounted="syncRoot"
+    @vue:updated="syncRoot"
     @keydown.left.right="handleKeydown"
+    @focusout="handleFocusout"
   >
     <slot
       :model-value="modelValue"

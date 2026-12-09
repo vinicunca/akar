@@ -407,6 +407,16 @@ export function useCarouselViewport(context: CarouselRootContext, element: Ref<H
       return;
     }
     if (Math.abs(snap.position - getScroll(el)) < 1) {
+      // A scroll towards another snap that has not moved yet, or is passing by, would carry
+      // on and take the current snap with it: stop it here. No `scrollend` is sure to follow,
+      // and a frame the browser already produced can still land, so settle on a timer.
+      if (programmaticTarget !== undefined) {
+        setScroll(snap.position, 'instant');
+        programmaticTarget = index;
+        programmaticRetries = 0;
+        settleSoon(index);
+        return;
+      }
       programmaticTarget = undefined;
       if (snapSuspended.value && !autoScrollRunning.value) {
         setScrollSnapSuspended(false);
@@ -515,11 +525,19 @@ export function useCarouselViewport(context: CarouselRootContext, element: Ref<H
     }
     scrollEndTimer = undefined;
   }
+  /** Settles when no `scrollend` will: with a `target`, only if nothing aimed elsewhere or took over since. */
+  function settleSoon(target?: number) {
+    clearScrollEndTimer();
+    scrollEndTimer = setTimeout(() => {
+      if (target === undefined || programmaticTarget === target) {
+        settle();
+      }
+    }, SCROLL_END_DELAY);
+  }
   function onScroll() {
     const win = ownerWindow(element.value);
     if (!('onscrollend' in win)) {
-      clearScrollEndTimer();
-      scrollEndTimer = setTimeout(settle, SCROLL_END_DELAY);
+      settleSoon();
     }
     if (scrollFrame) {
       return;
@@ -917,7 +935,8 @@ export function useCarouselViewport(context: CarouselRootContext, element: Ref<H
     }
     event.preventDefault();
     context.reportInteraction();
-    interrupt();
+    // Momentum only: this wheel doesn't scroll the track, so a programmatic scroll (the page it just made) keeps running.
+    stopMomentum();
     if (wheelLocked) {
       return;
     }
@@ -962,7 +981,8 @@ export function useCarouselViewport(context: CarouselRootContext, element: Ref<H
     if (handled) {
       event.preventDefault();
       context.reportInteraction();
-      interrupt();
+      // Momentum only: a key doesn't scroll the track, so a programmatic scroll keeps running, and the next step has to know to turn it.
+      stopMomentum();
     }
   }
 
