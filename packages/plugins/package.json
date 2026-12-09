@@ -2,6 +2,7 @@
   "name": "plugins",
   "type": "module",
   "version": "2.4.0",
+  "private": true,
   "description": "Nuxt module for Radix Vue",
   "license": "MIT",
   "keywords": [
