@@ -1,6 +1,7 @@
 import type { Ref } from 'vue';
 import type { Granularity } from './comparators';
 import type { DateInputType, DateStep, DateValue, HourCycle } from './types';
+import { toCalendarDate } from '@internationalized/date';
 import { defu } from 'defu';
 
 export function getOptsByGranularity(granularity: Granularity, hourCycle: HourCycle, isTimeValue: boolean = false) {
@@ -109,12 +110,10 @@ export function normalizeInputValue(date: DateValue | undefined, granularity: Gr
 
   const type = getInputType(granularity);
 
-  const year = String(date.year).padStart(4, '0');
-  const month = String(date.month).padStart(2, '0');
-  const day = String(date.day).padStart(2, '0');
+  const isoDate = toCalendarDate(date).toString();
 
   if (type === 'date') {
-    return `${year}-${month}-${day}`;
+    return isoDate;
   }
 
   const hour = String('hour' in date
@@ -128,10 +127,10 @@ export function normalizeInputValue(date: DateValue | undefined, granularity: Gr
     const second = String('second' in date
       ? date.second
       : 0).padStart(2, '0');
-    return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+    return `${isoDate}T${hour}:${minute}:${second}`;
   }
 
-  return `${year}-${month}-${day}T${hour}:${minute}`;
+  return `${isoDate}T${hour}:${minute}`;
 }
 
 /**
