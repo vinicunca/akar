@@ -24,6 +24,7 @@ const hasLeftFocus = ref(true);
 const lastKeyZero = ref(false);
 
 const {
+  readonly,
   handleSegmentClick,
   handleSegmentKeydown,
   handleSegmentBeforeInput,
@@ -48,7 +49,6 @@ const {
 });
 
 const disabled = computed(() => rootContext.disabled.value);
-const readonly = computed(() => rootContext.readonly.value);
 const isInvalid = computed(() => rootContext.isInvalid.value);
 </script>
 

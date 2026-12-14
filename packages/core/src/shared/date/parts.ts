@@ -11,7 +11,7 @@ export const TIME_SEGMENT_PARTS = [
   'second',
   'dayPeriod',
 ] as const;
-export const NON_EDITABLE_SEGMENT_PARTS = ['literal', 'timeZoneName'] as const;
+export const NON_EDITABLE_SEGMENT_PARTS = ['literal', 'timeZoneName', 'era'] as const;
 export const EDITABLE_SEGMENT_PARTS = [
   ...DATE_SEGMENT_PARTS,
   ...TIME_SEGMENT_PARTS,
