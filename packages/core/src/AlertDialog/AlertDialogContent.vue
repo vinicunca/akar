@@ -52,7 +52,8 @@ provideAlertDialogContentContext({
     @pointer-down-outside.prevent
     @interact-outside.prevent
     @open-auto-focus="
-      () => {
+      (event) => {
+        if (event.defaultPrevented) return;
         nextTick(() => {
           cancelElement?.focus({
             preventScroll: true,
