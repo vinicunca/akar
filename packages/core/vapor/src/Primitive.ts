@@ -11,7 +11,7 @@
 //      (snapshot at mount), classes/styles merge, listeners are added next to the child's.
 import type { Component, PropType } from 'vue';
 import { effectScope, onScopeDispose } from 'vue';
-import { ariaDisabledAttr, isPlainTag } from '@/shared/disabledAttr';
+import { ariaDisabledAttr } from '@/shared/disabledAttr';
 import { createDynamicComponent, createSlot, defineVaporComponent, findElement, renderEffect, trackRootElement } from './shared/internals';
 
 export { findElement };
@@ -38,6 +38,9 @@ const BOOLEAN_PROPS = new Set([
   'required',
   'indeterminate',
 ]);
+// An explicit false is an attribute value for these HTML controls, e.g. a
+// contenteditable child must be able to opt out of an editable parent.
+const ENUMERATED_ATTR = /^(?:contenteditable|draggable|spellcheck|translate|autocorrect|writingsuggestions)$/i;
 const OPTION_SUFFIX_RE = /(?:Once|Passive|Capture)$/;
 // Vue renders `true` as an empty attribute only for these (`isSpecialBooleanAttr`), and as "true"
 // otherwise, e.g. `disabled="true"` on a `span`, where `disabled` is not a property.
@@ -294,11 +297,7 @@ export function adopt(el: Element, getProps: () => Record<string, any>, { overri
         continue;
       }
       keys.add(attr);
-      // Drop `disabled: false` on plain tags, as v2's `Slot` does
-      if (attr === 'disabled' && value === false && isPlainTag(el.tagName.toLowerCase())) {
-        clearLive(attr);
-        el.removeAttribute('disabled');
-      } else if (value == null || (value === false && !attr.startsWith('aria-'))) {
+      if (value == null || (value === false && !attr.startsWith('aria-') && !ENUMERATED_ATTR.test(attr))) {
         clearLive(attr);
         el.removeAttribute(attr);
       }
