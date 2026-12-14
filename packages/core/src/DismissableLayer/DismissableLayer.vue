@@ -164,6 +164,7 @@ onKeyStroke('Escape', (event) => {
   }
   emits('escapeKeyDown', event);
   if (!event.defaultPrevented) {
+    event.preventDefault();
     emits('dismiss');
   }
 }, {
