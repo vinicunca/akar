@@ -221,14 +221,14 @@ function handleSlideEnd() {
   }
 }
 
-function clampAxis(nextValue: number, axisIndex: number, atIndex: number, minGap: number): number {
-  if (minGap <= 0) {
+function clampAxis(nextValue: number, axisIndex: number, atIndex: number, minSteps: number, step: number): number {
+  if (minSteps * step <= 0) {
     return nextValue;
   }
   const testValues = currentModelValue.value.map((v, i) => i === atIndex
     ? nextValue
     : v[axisIndex]);
-  if (!hasMinStepsBetweenValues([...testValues].sort((a, b) => a - b), minGap)) {
+  if (!hasMinStepsBetweenValues([...testValues].sort((a, b) => a - b), minSteps, step)) {
     return currentModelValue.value[atIndex][axisIndex];
   }
   return nextValue;
@@ -238,8 +238,8 @@ function updateValues(point: Array<number>, atIndex: number, { commit } = { comm
   const nextX = snapToStep(point[0], minX.value, maxX.value, stepX.value);
   const nextY = snapToStep(point[1], minY.value, maxY.value, stepY.value);
 
-  const finalX = clampAxis(nextX, 0, atIndex, minXStepsBetweenThumbs.value * stepX.value);
-  const finalY = clampAxis(nextY, 1, atIndex, minYStepsBetweenThumbs.value * stepY.value);
+  const finalX = clampAxis(nextX, 0, atIndex, minXStepsBetweenThumbs.value, stepX.value);
+  const finalY = clampAxis(nextY, 1, atIndex, minYStepsBetweenThumbs.value, stepY.value);
 
   const nextValues = [...currentModelValue.value];
   nextValues[atIndex] = [finalX, finalY];
