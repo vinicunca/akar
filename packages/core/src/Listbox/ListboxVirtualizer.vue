@@ -15,7 +15,7 @@ export interface ListboxVirtualizerProps<T extends AcceptableValue = AcceptableV
 import type { Range, VirtualItem, Virtualizer } from '@tanstack/vue-virtual';
 import type { Ref, VNode } from 'vue';
 import type { AcceptableValue } from '@/shared/types';
-import { defaultRangeExtractor, useVirtualizer } from '@tanstack/vue-virtual';
+import { defaultRangeExtractor, elementScroll, useVirtualizer } from '@tanstack/vue-virtual';
 import { useParentElement } from '@vueuse/core';
 import { refAutoReset } from '@vueuse/shared';
 import { cloneVNode, computed, Fragment, nextTick, shallowRef, useSlots, watch } from 'vue';
@@ -44,12 +44,20 @@ const { getItems } = useCollection<{ value: T }>();
 // set virtual true when this component mounted
 rootContext.isVirtual.value = true;
 
+const horizontal = computed(() => rootContext.orientation.value === 'horizontal');
+const horizontalRtl = computed(() => horizontal.value && rootContext.dir.value === 'rtl');
 const padding = computed(() => {
   const el = parentEl.value;
   if (!el) {
     return { start: 0, end: 0 };
   } else {
     const styles = window.getComputedStyle(el);
+    if (horizontal.value) {
+      return {
+        start: Number.parseFloat(styles.paddingInlineStart || (horizontalRtl.value ? styles.paddingRight : styles.paddingLeft)),
+        end: Number.parseFloat(styles.paddingInlineEnd || (horizontalRtl.value ? styles.paddingLeft : styles.paddingRight)),
+      };
+    }
     return {
       start: Number.parseFloat(styles.paddingBlockStart || styles.paddingTop),
       end: Number.parseFloat(styles.paddingBlockEnd || styles.paddingBottom),
@@ -73,7 +81,18 @@ const virtualizer = useVirtualizer(
       return props.options.length;
     },
     get horizontal() {
-      return rootContext.orientation.value === 'horizontal';
+      return horizontal.value;
+    },
+    get isRtl() {
+      return horizontalRtl.value;
+    },
+    scrollToFn(offset, options, instance) {
+      // The virtualizer works in positive offsets, while scrollLeft is negative in RTL.
+      if (horizontalRtl.value) {
+        instance.scrollElement?.scrollTo?.({ left: -(offset + (options.adjustments ?? 0)), behavior: options.behavior });
+      } else {
+        elementScroll(offset, options, instance);
+      }
     },
     estimateSize(index) {
       if (typeof props.estimateSize === 'function') {
@@ -198,8 +217,13 @@ const virtualizedItems = computed(() => virtualizer.value.getVirtualItems().map(
       'style': {
         position: 'absolute',
         top: 0,
-        left: 0,
-        transform: `translateY(${item.start}px)`,
+        left: horizontalRtl.value ? undefined : 0,
+        right: horizontalRtl.value ? 0 : undefined,
+        transform: horizontal.value
+          ? `translateX(${horizontalRtl.value
+            ? -item.start
+            : item.start}px)`
+          : `translateY(${item.start}px)`,
         overflowAnchor: 'none',
       },
     }),
@@ -395,8 +419,8 @@ rootContext.virtualKeydownHook.on((event) => {
     data-akar-virtualizer
     :style="{
       position: 'relative',
-      width: '100%',
-      height: `${virtualizer.getTotalSize()}px`,
+      width: horizontal ? `${virtualizer.getTotalSize()}px` : '100%',
+      height: horizontal ? '100%' : `${virtualizer.getTotalSize()}px`,
     }"
   >
     <component
