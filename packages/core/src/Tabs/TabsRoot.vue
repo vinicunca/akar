@@ -108,7 +108,9 @@ const agentContext = provideTabsRootContext({
   orientation,
   dir,
   unmountOnHide,
-  activationMode: props.activationMode,
+  get activationMode() {
+    return props.activationMode;
+  },
   baseId: useId(undefined, 'akar-tabs'),
   tabsList,
   contentIds,
