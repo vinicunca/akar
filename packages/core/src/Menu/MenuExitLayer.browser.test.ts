@@ -64,9 +64,10 @@ describe('given a menu inside a Dialog, during its exit, in a real browser', () 
     expect(dialogOpen.value).toBe(false);
   });
 
-  it('a DropdownMenu with an open submenu hands Escape back to the dialog', async () => {
+  it('a submenu can cancel Escape before a later Escape closes the menu and hands Escape back to the dialog', async () => {
     const open = ref(false);
     const subOpen = ref(false);
+    const onEscapeKeyDown = vi.fn<(event: KeyboardEvent) => void>().mockImplementationOnce((event) => event.preventDefault());
     const dialogOpen = mountInDialog(() => h(DropdownMenuRoot, {
       'open': open.value,
       'onUpdate:open': (value: boolean) => open.value = value,
@@ -79,7 +80,7 @@ describe('given a menu inside a Dialog, during its exit, in a real browser', () 
           'onUpdate:open': (value: boolean) => subOpen.value = value,
         }, () => [
           h(DropdownMenuSubTrigger, null, () => 'More'),
-          h(DropdownMenuPortal, null, () => h(DropdownMenuSubContent, { 'data-testid': 'sub', 'class': 'exit' }, () => h(DropdownMenuItem, null, () => 'Sub item'))),
+          h(DropdownMenuPortal, null, () => h(DropdownMenuSubContent, { 'data-testid': 'sub', 'class': 'exit', onEscapeKeyDown }, () => h(DropdownMenuItem, null, () => 'Sub item'))),
         ]),
       ])),
     ]));
@@ -89,6 +90,12 @@ describe('given a menu inside a Dialog, during its exit, in a real browser', () 
     subOpen.value = true;
     await expect.poll(() => get('sub')).not.toBeNull();
     get('sub')!.focus();
+
+    await userEvent.keyboard('{Escape}');
+    expect(onEscapeKeyDown).toHaveBeenCalledOnce();
+    expect(subOpen.value).toBe(true);
+    expect(open.value).toBe(true);
+    expect(dialogOpen.value).toBe(true);
 
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => exiting('sub') && exiting('child')).toBe(true);
