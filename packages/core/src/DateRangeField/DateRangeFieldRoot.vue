@@ -11,6 +11,8 @@ import {
   hasTime,
   isBefore,
   isBeforeOrSame,
+  isSameDateSelection,
+  isSameDateValue,
 } from '@/date';
 import { createAkarContext, useDateFormatter, useDirection, useKbd, useLocale } from '@/shared';
 import {
@@ -331,7 +333,13 @@ watch(locale, (value) => {
   }
 });
 
-watch(modelValue, (_modelValue) => {
+watch(modelValue, (_modelValue, previous) => {
+  // Only a new start moves the placeholder, so a DateRangePicker calendar stays
+  // on the month where the end date was picked.
+  if (isSameDateSelection(previous?.start, _modelValue?.start, isSameDateValue)) {
+    return;
+  }
+
   if (_modelValue && _modelValue.start !== undefined && placeholder.value.compare(_modelValue.start) !== 0) {
     placeholder.value = _modelValue.start.copy();
   }
