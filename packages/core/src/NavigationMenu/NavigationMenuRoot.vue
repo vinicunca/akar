@@ -92,7 +92,7 @@ export const [injectNavigationMenuContext, provideNavigationMenuContext]
 </script>
 
 <script setup lang="ts">
-import { refAutoReset, useDebounceFn, useEventListener, useVModel } from '@vueuse/core';
+import { refAutoReset, useDebounceFn, useEventListener, usePrevious, useVModel } from '@vueuse/core';
 import {
   computed,
   ref,
@@ -126,7 +126,7 @@ const modelValue = useVModel(props, 'modelValue', emits, {
   defaultValue: props.defaultValue ?? '',
   passive: (props.modelValue === undefined) as false,
 }) as Ref<string>;
-const previousValue = ref('');
+const previousValue = usePrevious(modelValue, '');
 
 const { forwardRef, currentElement: rootNavigationMenu } = useForwardExpose();
 
@@ -158,7 +158,6 @@ const debouncedFn = useDebounceFn((val?: string) => {
       skipNextClose.value = false;
       return;
     }
-    previousValue.value = modelValue.value;
     modelValue.value = val;
     if (val === '') {
       isDelaySkipped.value = true;
@@ -199,7 +198,6 @@ provideNavigationMenuContext({
   onTriggerEnter: (val) => {
     if (modelValue.value !== '') {
       skipNextClose.value = true;
-      previousValue.value = modelValue.value;
       modelValue.value = val;
     } else {
       debouncedFn(val);
@@ -220,14 +218,12 @@ provideNavigationMenuContext({
   },
   onItemSelect: (val) => {
     // When selecting item we trigger update immediately
-    previousValue.value = modelValue.value;
     modelValue.value = val;
   },
   onItemDismiss,
 });
 
 function onItemDismiss() {
-  previousValue.value = modelValue.value;
   modelValue.value = '';
 }
 </script>
