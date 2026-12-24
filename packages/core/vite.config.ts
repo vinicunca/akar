@@ -7,8 +7,14 @@ const { version } = JSON.parse(readFileSync(resolve(__dirname, './package.json')
 
 /** https://vitejs.dev/config/ */
 export default defineConfig({
+  // A template comment next to a component's root makes that root a fragment. Vue's dev build looks past
+  // the comment, but its production build then drops `class`, `id`, listeners and scoped styles.
   plugins: [
-    vue(),
+    vue({
+      template: {
+        compilerOptions: { comments: false },
+      },
+    }),
   ],
   define: {
     __AKAR_UI_VERSION__: JSON.stringify(version),
