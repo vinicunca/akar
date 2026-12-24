@@ -792,11 +792,12 @@ describe('popups', () => {
     expect(wrapper.findComponent(PopoverRoot).emitted('update:open')).toEqual([
       [true],
     ]);
-    const open = agent.snapshot();
-    expect(byKind(open, 'popover')).toMatchObject({
+    // `PopoverContent` loads its implementation lazily, which can take a while on a busy machine.
+    await vi.waitFor(() => expect(byKind(agent.snapshot(), 'popover')).toMatchObject({
       open: true,
       buttons: ['Apply'],
-    });
+    }), { timeout: 4000 });
+    const open = agent.snapshot();
     expect(byKind(open, 'input')).toMatchObject({ label: 'Width', value: '100' });
     expect(open.some((component) => component.component === 'button')).toBe(false);
   });
