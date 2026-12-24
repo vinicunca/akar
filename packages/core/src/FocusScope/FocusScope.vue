@@ -191,6 +191,8 @@ watchEffect((cleanupFn) => {
     if (focusScope.paused || !container || frameGuards.length || activeElement?.tagName !== 'IFRAME' || !containsComposed(container, activeElement)) {
       return;
     }
+    // Without `loop`, a guard sends the focus back to the last focused element.
+    lastFocusedElementRef.value ??= activeElement as HTMLElement;
     frameGuards = [
       createFocusGuard('data-akar-focus-scope-guard'),
       createFocusGuard('data-akar-focus-scope-guard'),
@@ -205,7 +207,7 @@ watchEffect((cleanupFn) => {
     : addFrameGuards();
 
   // The window loses focus to the iframe. Firefox updates `activeElement` only after the event.
-  function handleWindowBlur() {
+  function scheduleFrameGuards() {
     clearTimeout(frameTimer);
     frameTimer = setTimeout(addFrameGuards, 0);
   }
@@ -284,7 +286,11 @@ watchEffect((cleanupFn) => {
   if (root !== ownerDocument) {
     ownerDocument.addEventListener('focusin', handleDocumentFocusIn as EventListener);
   }
-  ownerDocument.defaultView?.addEventListener('blur', handleWindowBlur);
+  ownerDocument.defaultView?.addEventListener('blur', scheduleFrameGuards);
+  // The scope can become trapped while the focus is already in an iframe, without a blur event.
+  if (getActiveElement()?.tagName === 'IFRAME') {
+    scheduleFrameGuards();
+  }
   const mutationObserver = new MutationObserver(handleMutations);
   if (container) {
     mutationObserver.observe(container, { childList: true, subtree: true });
@@ -296,7 +302,7 @@ watchEffect((cleanupFn) => {
     if (root !== ownerDocument) {
       ownerDocument.removeEventListener('focusin', handleDocumentFocusIn as EventListener);
     }
-    ownerDocument.defaultView?.removeEventListener('blur', handleWindowBlur);
+    ownerDocument.defaultView?.removeEventListener('blur', scheduleFrameGuards);
     clearTimeout(frameTimer);
     syncFrameGuards = undefined;
     removeFrameGuards();
