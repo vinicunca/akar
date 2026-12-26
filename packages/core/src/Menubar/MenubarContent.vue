@@ -56,6 +56,7 @@ function handleArrowNavigation(event: KeyboardEvent) {
   const targetIsSubTrigger = target.hasAttribute(
     'data-akar-menubar-subtrigger',
   );
+  const isKeyDownInsideSubmenu = target.closest('[data-akar-menubar-content]') !== event.currentTarget;
 
   const prevMenuKey = rootContext.dir.value === 'rtl'
     ? 'ArrowRight'
@@ -65,6 +66,10 @@ function handleArrowNavigation(event: KeyboardEvent) {
 
   // Prevent navigation when we're opening a submenu
   if (isNextKey && targetIsSubTrigger) {
+    return;
+  }
+  // or when we're closing a submenu rendered inside this content
+  if (isPrevKey && isKeyDownInsideSubmenu) {
     return;
   }
 
