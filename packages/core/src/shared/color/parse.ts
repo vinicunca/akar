@@ -95,15 +95,21 @@ function parseRgb(rgb: string): RGBColor {
     throw new Error(`Invalid RGB color: ${rgb}`);
   }
 
-  return {
+  const color: RGBColor = {
     space: 'rgb',
-    r: clamp(parseFloat(match[1]), 0, 255),
-    g: clamp(parseFloat(match[2]), 0, 255),
-    b: clamp(parseFloat(match[3]), 0, 255),
+    r: clamp(Number(match[1]), 0, 255),
+    g: clamp(Number(match[2]), 0, 255),
+    b: clamp(Number(match[3]), 0, 255),
     alpha: match[4]
-      ? clamp(parseFloat(match[4]), 0, 1)
+      ? clamp(Number(match[4]), 0, 1)
       : 1,
   };
+  // The pattern also matches channels that are not a number, like `.` and `1.2.3`
+  if (![color.r, color.g, color.b, color.alpha].every(Number.isFinite)) {
+    throw new Error(`Invalid RGB color: ${rgb}`);
+  }
+
+  return color;
 }
 
 function parseHsl(hsl: string): HSLColor {
@@ -112,15 +118,21 @@ function parseHsl(hsl: string): HSLColor {
     throw new Error(`Invalid HSL color: ${hsl}`);
   }
 
-  return {
+  const color: HSLColor = {
     space: 'hsl',
-    h: wrapHue(parseFloat(match[1])),
-    s: clamp(parseFloat(match[2]), 0, 100),
-    l: clamp(parseFloat(match[3]), 0, 100),
+    h: wrapHue(Number(match[1])),
+    s: clamp(Number(match[2]), 0, 100),
+    l: clamp(Number(match[3]), 0, 100),
     alpha: match[4]
-      ? clamp(parseFloat(match[4]), 0, 1)
+      ? clamp(Number(match[4]), 0, 1)
       : 1,
   };
+  // The pattern also matches channels that are not a number, like `.` and `1.2.3`
+  if (![color.h, color.s, color.l, color.alpha].every(Number.isFinite)) {
+    throw new Error(`Invalid HSL color: ${hsl}`);
+  }
+
+  return color;
 }
 
 function parseHsb(hsb: string): HSBColor {
