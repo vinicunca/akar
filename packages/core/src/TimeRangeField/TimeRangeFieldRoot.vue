@@ -150,7 +150,6 @@ const dir = useDirection(propDir);
 const formatter = useDateFormatter(locale.value, {
   hourCycle: normalizeHourCycle(props.hourCycle),
 });
-const { syncRoot, segmentElements } = useFieldSegmentElements(locale, getTimeFieldSegmentElements);
 
 const step = computed(() => normalizeDateStep(props));
 
@@ -369,6 +368,11 @@ const segmentContents = computed(() => ({
   start: startSegmentContent.value.arr,
   end: endSegmentContent.value.arr,
 }));
+
+const { syncRoot, segmentElements } = useFieldSegmentElements(locale, () => [
+  ...segmentContents.value.start,
+  ...segmentContents.value.end,
+], getTimeFieldSegmentElements);
 
 const editableSegmentContents = computed(() => ({
   start: segmentContents.value.start.filter(({ part }) => part !== 'literal'),

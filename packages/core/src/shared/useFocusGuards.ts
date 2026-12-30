@@ -41,9 +41,9 @@ export function useFocusGuards(enabled: MaybeRefOrGetter<boolean> = true) {
   });
 }
 
-function createFocusGuard() {
+export function createFocusGuard(attribute = 'data-akar-focus-guard') {
   const element = document.createElement('span');
-  element.setAttribute('data-akar-focus-guard', '');
+  element.setAttribute(attribute, '');
   element.tabIndex = 0;
   element.style.outline = 'none';
   element.style.opacity = '0';

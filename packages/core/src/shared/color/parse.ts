@@ -4,12 +4,16 @@ import { clamp } from '@vinicunca/perkakas';
 const HEX3_RE = /^[0-9A-F]{3}$/i;
 const HEX6_RE = /^[0-9A-F]{6}$/i;
 const HEX8_RE = /^[0-9A-F]{8}$/i;
-const RGB_RE = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)/;
-const HSL_RE = /hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*([\d.]+)\s*)?\)/;
-const HSB_RE = /hsb[av]?\(\s*([\d.]+)\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?\s*(?:,\s*([\d.]+)\s*)?\)/;
+// A leading sign is allowed: out-of-range channels are clamped and the hue wrapped, as for values above the range
+const RGB_RE = /rgba?\(\s*([+-]?[\d.]+)\s*,\s*([+-]?[\d.]+)\s*,\s*([+-]?[\d.]+)\s*(?:,\s*([+-]?[\d.]+)\s*)?\)/;
+const HSL_RE = /hsla?\(\s*([+-]?[\d.]+)\s*,\s*([+-]?[\d.]+)%\s*,\s*([+-]?[\d.]+)%\s*(?:,\s*([+-]?[\d.]+)\s*)?\)/;
+const HSB_RE = /(?:hsb[av]?|hsva?)\(\s*([+-]?[\d.]+)\s*,\s*([+-]?[\d.]+)%?\s*,\s*([+-]?[\d.]+)%?\s*(?:,\s*([+-]?[\d.]+)\s*)?\)/;
 
-/** Hue is an angle: 400 is 40. 360 itself is kept, as the hue channel's range allows it. */
+/** Hue is an angle: 400 is 40 and -30 is 330. 360 itself is kept, as the hue channel's range allows it. */
 function wrapHue(hue: number): number {
+  if (hue < 0) {
+    return ((hue % 360) + 360) % 360;
+  }
   return hue > 360
     ? hue % 360
     : hue;
@@ -91,15 +95,21 @@ function parseRgb(rgb: string): RGBColor {
     throw new Error(`Invalid RGB color: ${rgb}`);
   }
 
-  return {
+  const color: RGBColor = {
     space: 'rgb',
-    r: clamp(parseFloat(match[1]), { min: 0, max: 255 }),
-    g: clamp(parseFloat(match[2]), { min: 0, max: 255 }),
-    b: clamp(parseFloat(match[3]), { min: 0, max: 255 }),
+    r: clamp(Number(match[1]), { min: 0, max: 255 }),
+    g: clamp(Number(match[2]), { min: 0, max: 255 }),
+    b: clamp(Number(match[3]), { min: 0, max: 255 }),
     alpha: match[4]
-      ? clamp(parseFloat(match[4]), { min: 0, max: 1 })
+      ? clamp(Number(match[4]), { min: 0, max: 1 })
       : 1,
   };
+  // The pattern also matches channels that are not a number, like `.` and `1.2.3`
+  if (![color.r, color.g, color.b, color.alpha].every(Number.isFinite)) {
+    throw new Error(`Invalid RGB color: ${rgb}`);
+  }
+
+  return color;
 }
 
 function parseHsl(hsl: string): HSLColor {
@@ -108,15 +118,21 @@ function parseHsl(hsl: string): HSLColor {
     throw new Error(`Invalid HSL color: ${hsl}`);
   }
 
-  return {
+  const color: HSLColor = {
     space: 'hsl',
-    h: wrapHue(parseFloat(match[1])),
-    s: clamp(parseFloat(match[2]), { min: 0, max: 100 }),
-    l: clamp(parseFloat(match[3]), { min: 0, max: 100 }),
+    h: wrapHue(Number(match[1])),
+    s: clamp(Number(match[2]), { min: 0, max: 100 }),
+    l: clamp(Number(match[3]), { min: 0, max: 100 }),
     alpha: match[4]
-      ? clamp(parseFloat(match[4]), { min: 0, max: 1 })
+      ? clamp(Number(match[4]), { min: 0, max: 1 })
       : 1,
   };
+  // The pattern also matches channels that are not a number, like `.` and `1.2.3`
+  if (![color.h, color.s, color.l, color.alpha].every(Number.isFinite)) {
+    throw new Error(`Invalid HSL color: ${hsl}`);
+  }
+
+  return color;
 }
 
 function parseHsb(hsb: string): HSBColor {
@@ -125,15 +141,21 @@ function parseHsb(hsb: string): HSBColor {
     throw new Error(`Invalid HSB color: ${hsb}`);
   }
 
-  return {
+  const color: HSBColor = {
     space: 'hsb',
-    h: wrapHue(parseFloat(match[1])),
-    s: clamp(parseFloat(match[2]), { min: 0, max: 100 }),
-    b: clamp(parseFloat(match[3]), { min: 0, max: 100 }),
+    h: wrapHue(Number(match[1])),
+    s: clamp(Number(match[2]), { min: 0, max: 100 }),
+    b: clamp(Number(match[3]), { min: 0, max: 100 }),
     alpha: match[4]
-      ? clamp(parseFloat(match[4]), { min: 0, max: 1 })
+      ? clamp(Number(match[4]), { min: 0, max: 1 })
       : 1,
   };
+  // The pattern also matches channels that are not a number, like `.` and `1.2.3`
+  if (![color.h, color.s, color.b, color.alpha].every(Number.isFinite)) {
+    throw new Error(`Invalid HSB color: ${hsb}`);
+  }
+
+  return color;
 }
 
 /**

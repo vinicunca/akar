@@ -122,7 +122,7 @@ function handleClick() {
   <PopperAnchor
     scope="tooltip"
     as-child
-    :reference="reference ?? triggerElement"
+    :reference="reference"
   >
     <Primitive
       :ref="forwardRef"
@@ -132,7 +132,7 @@ function handleClick() {
       :data-state="rootContext.stateAttribute.value"
       :as="as"
       :as-child="props.asChild"
-      :type="$attrs.type ?? (!props.asChild && as === 'button' ? 'button' : undefined)"
+      v-bind="!props.asChild && as === 'button' ? { type: $attrs.type ?? 'button' } : {}"
       data-grace-area-trigger
       v-on="tooltipListeners"
     >

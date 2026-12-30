@@ -11,7 +11,7 @@
 //      (snapshot at mount), classes/styles merge, listeners are added next to the child's.
 import type { Component, PropType } from 'vue';
 import { effectScope, onScopeDispose } from 'vue';
-import { ariaDisabledAttr, isPlainTag } from '@/shared/disabledAttr';
+import { ariaDisabledAttr } from '@/shared/disabledAttr';
 import { createDynamicComponent, createSlot, defineVaporComponent, findElement, renderEffect, trackRootElement } from './shared/internals';
 
 export { findElement };
@@ -38,6 +38,9 @@ const BOOLEAN_PROPS = new Set([
   'required',
   'indeterminate',
 ]);
+// An explicit false is an attribute value for these HTML controls, e.g. a
+// contenteditable child must be able to opt out of an editable parent.
+const ENUMERATED_ATTR = /^(?:contenteditable|draggable|spellcheck|translate|autocorrect|writingsuggestions)$/i;
 const OPTION_SUFFIX_RE = /(?:Once|Passive|Capture)$/;
 // Vue renders `true` as an empty attribute only for these (`isSpecialBooleanAttr`), and as "true"
 // otherwise, e.g. `disabled="true"` on a `span`, where `disabled` is not a property.
@@ -106,6 +109,7 @@ function normalizeClass(value: any): Array<string> {
 const STYLE_DECLARATION_RE = /;(?![^(]*\))/g;
 const STYLE_PROPERTY_RE = /:([\s\S]+)/;
 const STYLE_COMMENT_RE = /\/\*[\s\S]*?\*\//g;
+const STYLE_PRIORITY_RE = /!\s*important\s*$/i;
 
 /** A `style` value (object, string or array of them) as a `{ property: value }` map, as Vue normalizes it. */
 function normalizeStyle(value: any): Record<string, any> {
@@ -241,9 +245,15 @@ export function adopt(el: Element, getProps: () => Record<string, any>, { overri
       if (!override && childStyles.has(name)) {
         continue;
       }
-      style.setProperty(name, next[k] == null
+      const value = next[k] == null
         ? ''
-        : String(next[k]));
+        : String(next[k]);
+      const priority = STYLE_PRIORITY_RE.exec(value);
+      if (priority) {
+        style.setProperty(name, value.slice(0, priority.index).trimEnd(), 'important');
+      } else {
+        style.setProperty(name, value);
+      }
       ownedStyles.add(name);
     }
   };
@@ -298,11 +308,7 @@ export function adopt(el: Element, getProps: () => Record<string, any>, { overri
         continue;
       }
       keys.add(attr);
-      // Drop `disabled: false` on plain tags, as v2's `Slot` does
-      if (attr === 'disabled' && value === false && isPlainTag(el.tagName.toLowerCase())) {
-        clearLive(attr);
-        el.removeAttribute('disabled');
-      } else if (value == null || (value === false && !attr.startsWith('aria-'))) {
+      if (value == null || (value === false && !attr.startsWith('aria-') && !ENUMERATED_ATTR.test(attr))) {
         clearLive(attr);
         el.removeAttribute(attr);
       } else if (!(BOOLEAN_PROPS.has(attr) && setLive(attr, value))) {

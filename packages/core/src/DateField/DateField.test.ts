@@ -1,10 +1,10 @@
 import type { DateFields, DateValue, TimeFields } from '@internationalized/date';
 
 import type { DateFieldRootProps } from './DateFieldRoot.vue';
-import { CalendarDate, CalendarDateTime, getLocalTimeZone, IslamicCivilCalendar, now, parseAbsoluteToLocal, toTimeZone, toZoned } from '@internationalized/date';
+import { CalendarDate, CalendarDateTime, getLocalTimeZone, IslamicCivilCalendar, JapaneseCalendar, now, parseAbsoluteToLocal, toCalendar, toTimeZone, toZoned } from '@internationalized/date';
 import userEvent from '@testing-library/user-event';
 import { fireEvent, render } from '@testing-library/vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { nextTick, ref } from 'vue';
 import { DialogContent, DialogDescription, DialogRoot, DialogTitle } from '@/Dialog';
@@ -110,6 +110,48 @@ describe('dateField', async () => {
     expect(month).toHaveTextContent(String(calendarDate.month));
     expect(day).toHaveTextContent(String(calendarDate.day));
     expect(year).toHaveTextContent(String(calendarDate.year));
+  });
+
+  it('keeps the Japanese era read-only and allows keyboard navigation through it', async () => {
+    const date = toCalendar(new CalendarDate(2024, 11, 15), new JapaneseCalendar());
+    const updates: Array<DateValue> = [];
+    const { getByTestId, user, year } = setup({
+      dateFieldProps: { modelValue: date, locale: 'ja-JP-u-ca-japanese' },
+      emits: {
+        'onUpdate:modelValue': (value) => updates.push(value),
+      },
+    });
+    const era = getByTestId('era');
+    expect(era).toHaveAttribute('role', 'textbox');
+
+    era.focus();
+    await user.keyboard('2{ArrowUp}{ArrowRight}');
+    expect(year).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expect(era).toHaveFocus();
+    await user.tab();
+    expect(year).toHaveFocus();
+    expect(era).toHaveAttribute('contenteditable', 'false');
+    expect(era).toHaveAttribute('aria-readonly', 'true');
+    expect(updates).toEqual([]);
+  });
+
+  it('does not throw when a key is pressed on the era segment', async () => {
+    const date = toCalendar(new CalendarDate(2024, 11, 15), new JapaneseCalendar());
+    const errorHandler = vi.fn();
+    const user = userEvent.setup();
+    const { getByTestId } = render(DateField, {
+      props: {
+        dateFieldProps: { modelValue: date, locale: 'ja-JP-u-ca-japanese' },
+      },
+      global: {
+        config: { errorHandler },
+      },
+    });
+
+    getByTestId('era').focus();
+    await user.keyboard('2{ArrowUp}');
+    expect(errorHandler).not.toHaveBeenCalled();
   });
 
   it('populates segment with value - `CalendarDateTime`', async () => {
@@ -1921,6 +1963,61 @@ describe('useDateField – characterization tests (coverage gaps)', () => {
   });
 });
 
+describe('midnight and noon in a 12-hour field', () => {
+  it.each([
+    { hour: 0, period: 'AM', left: 1 },
+    { hour: 12, period: 'PM', left: 13 },
+  ])('shows 12 $period, and backspace removes its last digit', async ({ hour, period, left }) => {
+    const emitted: Array<DateValue> = [];
+    const { user, getByTestId } = setup({
+      dateFieldProps: {
+        defaultValue: new CalendarDateTime(2024, 1, 20, hour, 30),
+        hourCycle: 12,
+        locale: 'en',
+      },
+      emits: {
+        'onUpdate:modelValue': (data) => emitted.push(data),
+      },
+    });
+    expect(getByTestId('hour')).toHaveTextContent('12');
+    expect(getByTestId('dayPeriod')).toHaveTextContent(period);
+
+    await user.click(getByTestId('hour'));
+    await user.keyboard(kbd.BACKSPACE);
+
+    expect(getByTestId('hour').textContent).toBe('1');
+    expect(getByTestId('dayPeriod')).toHaveTextContent(period);
+    expect(emitted.map(String)).toEqual([
+      String(new CalendarDateTime(2024, 1, 20, left, 30)),
+    ]);
+  });
+
+  it.each([
+    { hour: 0, period: 'AM' },
+    { hour: 12, period: 'PM' },
+  ])('shows 0 $period in an `h11` locale, and backspace clears it', async ({ hour, period }) => {
+    const emitted: Array<DateValue | undefined> = [];
+    const { user, getByTestId } = setup({
+      dateFieldProps: {
+        defaultValue: new CalendarDateTime(2024, 1, 20, hour, 30),
+        locale: 'en-US-u-hc-h11',
+      },
+      emits: {
+        'onUpdate:modelValue': (data) => emitted.push(data),
+      },
+    });
+    expect(getByTestId('hour').textContent).toBe('0');
+    expect(getByTestId('dayPeriod')).toHaveTextContent(period);
+
+    await user.click(getByTestId('hour'));
+    await user.keyboard(kbd.BACKSPACE);
+
+    expect(getByTestId('hour')).toHaveAttribute('data-placeholder', '');
+    expect(getByTestId('dayPeriod')).toHaveTextContent(period);
+    expect(emitted).toEqual([undefined]);
+  });
+});
+
 /**
  * Locales whose formatted day period is not `AM`/`PM` used to fall through to
  * the `AM` token, so an afternoon value rendered as AM and editing the hour
@@ -2011,4 +2108,62 @@ it('does not prevent Escape key propagation and dismisses an enclosing Dialog (#
 
   expect(open.value).toBe(false);
   expect(queryByTestId('dialog-content')).toBeNull();
+});
+
+describe('autocomplete', () => {
+  it('sets `autocomplete` on the hidden native input', () => {
+    const { container } = render({
+      components: { DateFieldRoot, DateFieldInput },
+      template: `
+        <DateFieldRoot v-slot="{ segments }" name="birthday" autocomplete="bday">
+          <DateFieldInput v-for="item in segments" :key="item.part" :part="item.part">
+            {{ item.value }}
+          </DateFieldInput>
+        </DateFieldRoot>
+      `,
+    });
+    const input = container.querySelector('input')!;
+    expect(input).toHaveAttribute('name', 'birthday');
+    expect(input).toHaveAttribute('type', 'date');
+    expect(input).toHaveAttribute('autocomplete', 'bday');
+  });
+
+  it('leaves `autocomplete` off the hidden native input by default', () => {
+    const { container } = render(DateField);
+    expect(container.querySelector('input')).not.toHaveAttribute('autocomplete');
+  });
+});
+
+describe('day width', () => {
+  it.each([
+    ['pl-PL', '01', '05'],
+    ['lv', '01', '05'],
+    ['pl-PL-u-nu-arab', '٠١', '٠٥'],
+    ['en-US', '1', '5'],
+    ['de-DE', '1', '5'],
+    ['en-GB', '01', '05'],
+  ])('pads the day in %s only where the month is padded', (locale, day, month) => {
+    for (const modelValue of [
+      new CalendarDate(2016, 5, 1),
+      new CalendarDateTime(2016, 5, 1, 12, 30),
+    ]) {
+      const field = setup({
+        dateFieldProps: { modelValue, locale },
+      });
+      expect(field.day.textContent).toBe(day);
+      expect(field.month.textContent).toBe(month);
+      field.unmount();
+    }
+  });
+
+  it('keeps typing a padded day', async () => {
+    const { user, day } = setup({
+      dateFieldProps: { locale: 'pl-PL' },
+    });
+    await user.click(day);
+    await user.keyboard('1');
+    expect(day).toHaveTextContent('01');
+    await user.keyboard('7');
+    expect(day).toHaveTextContent('17');
+  });
 });

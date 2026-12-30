@@ -21,6 +21,21 @@ export type UseRangeCalendarProps = {
   maximumDays?: Ref<number | undefined>;
 };
 
+function getProposedRange(start: DateValue, end: DateValue | undefined, fixed: 'start' | 'end' | undefined, day: DateValue) {
+  if (end && fixed) {
+    // Crossing a fixed endpoint extends the range on that side, keeping the opposite endpoint.
+    const changesStart = fixed === 'start'
+      ? day.compare(start) < 0
+      : day.compare(end) <= 0;
+    return changesStart
+      ? { start: day, end }
+      : { start, end: day };
+  }
+  return isBefore(day, start)
+    ? { start: day, end: start }
+    : { start, end: day };
+}
+
 export function useRangeCalendarState(props: UseRangeCalendarProps) {
   const isStartInvalid = computed(() => {
     if (!props.start.value) {
@@ -122,15 +137,18 @@ export function useRangeCalendarState(props: UseRangeCalendarProps) {
       return null;
     }
 
-    const isStartBeforeFocused = isBefore(props.start.value, props.focusedValue.value);
-    const start = isStartBeforeFocused ? props.start.value : props.focusedValue.value;
-    const end = isStartBeforeFocused ? props.focusedValue.value : props.start.value;
+    const { start, end } = getProposedRange(props.start.value, props.end.value, props.fixedDate.value, props.focusedValue.value);
 
     if (isSameDay(start, end)) {
       return {
         start,
         end,
       };
+    }
+
+    // Validate the proposed selection before expanding the hover preview to its maximum length.
+    if (!areAllDaysBetweenValid(start, end, props.allowNonContiguousRanges.value ? undefined : props.isDateUnavailable, rangeIsDateDisabled, props.isDateHighlightable)) {
+      return null;
     }
 
     if (props.maximumDays?.value && !props.end.value) {
@@ -151,16 +169,7 @@ export function useRangeCalendarState(props: UseRangeCalendarProps) {
       };
     }
 
-    const isValid = areAllDaysBetweenValid(start, end, props.allowNonContiguousRanges.value
-      ? () => false
-      : props.isDateUnavailable, rangeIsDateDisabled, props.isDateHighlightable);
-    if (isValid) {
-      return {
-        start,
-        end,
-      };
-    }
-    return null;
+    return { start, end };
   });
 
   const isHighlightedStart = (date: DateValue) => {

@@ -86,8 +86,13 @@ async function handleSelect(ev: SelectEvent<T>) {
     return;
   }
 
+  const element = currentElement.value;
+  if (!element) {
+    return;
+  }
+
   if (!disabled.value && ev) {
-    rootContext.onSelection(currentElement.value, () => rootContext.onValueChange(props.value));
+    rootContext.onSelection(element, () => rootContext.onValueChange(props.value));
   }
 }
 

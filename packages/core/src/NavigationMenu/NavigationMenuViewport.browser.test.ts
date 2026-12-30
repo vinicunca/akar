@@ -80,14 +80,11 @@ function mountClippedMenu({ avoidClipping = true, scale = '1', align = 'center',
             'style': `position: relative; width: ${rootSize}px; height: ${rootSize}px; ${rootStyle}`,
           }, () => [
             h(NavigationMenuList, { style: `display: flex; flex-direction: ${vertical ? 'column' : 'row'}; margin: 0; padding: 0; list-style: none;` }, () => ['one', 'two', 'three'].map((value) => h(NavigationMenuItem, { value }, () => [
-              h(NavigationMenuTrigger, {
-                'data-testid': value,
-                'style': `box-sizing: border-box; width: ${vertical
-                  ? '100%'
-                  : `${triggerSize}px`}; height: ${vertical
-                  ? `${triggerSize}px`
-                  : '100%'};`,
-              }, () => value),
+              h(NavigationMenuTrigger, { 'data-testid': value, 'style': `box-sizing: border-box; width: ${vertical
+                ? '100%'
+                : `${triggerSize}px`}; height: ${vertical
+                ? `${triggerSize}px`
+                : '100%'};` }, () => value),
               h(NavigationMenuContent, { 'data-testid': `${value}-content`, 'style': `width: ${panelSize}px; height: ${panelSize}px; pointer-events: auto;` }, () => value),
             ]))),
             viewportWrapperStyle

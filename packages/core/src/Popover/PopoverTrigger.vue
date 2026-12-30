@@ -6,7 +6,7 @@ export interface PopoverTriggerProps extends PrimitiveProps {}
 </script>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { watch } from 'vue';
 import { PopperAnchor } from '@/Popper';
 import { Primitive } from '@/Primitive';
 import { injectPopoverRootContext } from './PopoverRoot.vue';
@@ -26,9 +26,10 @@ useTriggerId(
 );
 rootContext.contentId ||= useId(undefined, 'akar-popover-content');
 const contentId = useRenderedContentId(rootContext);
-onMounted(() => {
-  rootContext.triggerElement.value = triggerElement.value;
-});
+// Not only on mount: swapping the `asChild` content replaces the element later
+watch(triggerElement, (el) => {
+  rootContext.triggerElement.value = el;
+}, { immediate: true });
 </script>
 
 <template>

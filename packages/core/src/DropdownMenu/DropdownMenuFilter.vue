@@ -120,6 +120,7 @@ function handleKeyDown(event: KeyboardEvent) {
     contentContext.onKeydownEnter(event);
   } else if (event.key === 'Escape' && modelValue.value) {
     // Prevent Escape from bubbling to avoid closing the menu when clearing the filter
+    event.preventDefault();
     event.stopPropagation();
     modelValue.value = '';
     contentContext.searchRef.value = '';

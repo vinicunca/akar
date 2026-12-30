@@ -96,7 +96,10 @@ function handleInput(event: InputEvent) {
   target.value = event.data || target.value.slice(-1);
   updateModelValueAt(props.index, target.value);
 
-  focusNextInput();
+  // Removing the value (e.g. cutting it) keeps the focus on this input
+  if (target.value) {
+    focusNextInput();
+  }
 }
 
 function updatePlaceholder() {
@@ -142,7 +145,7 @@ function handleBackspace(event: KeyboardEvent) {
   } else {
     const previousPosition = mountedPosition.value - 1;
     const prevEl = inputElements.value[previousPosition];
-    if (prevEl) {
+    if (prevEl && !prevEl.matches(':disabled, [data-disabled]')) {
       prevEl.focus();
       updateModelValueAt(context.getModelIndex(prevEl, previousPosition), '');
     }
@@ -234,6 +237,9 @@ function handleMultipleCharacter(values: string) {
   const lastIndex = Math.min(initialIndex + values.length, inputElements.value.length);
   for (let i = initialIndex; i < lastIndex; i++) {
     const input = inputElements.value[i];
+    if (input.matches(':disabled, [data-disabled]')) {
+      continue;
+    }
     const modelIndex = context.getModelIndex(input, i);
     const value = values[i - initialIndex];
     if (context.isNumericMode.value) {

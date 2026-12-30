@@ -1,6 +1,7 @@
 import type { Ref } from 'vue';
 import type { Granularity } from './comparators';
 import type { DateInputType, DateStep, DateValue, HourCycle } from './types';
+import { toCalendarDate } from '@internationalized/date';
 import { defu } from 'defu';
 
 export function getOptsByGranularity(granularity: Granularity, hourCycle: HourCycle, isTimeValue: boolean = false) {
@@ -55,25 +56,18 @@ export function normalizeDateStep(props?: GetDefaultDateStepProps): DateStep {
   } satisfies DateStep);
 }
 
-export function handleCalendarInitialFocus(calendar: HTMLElement | undefined) {
-  if (!calendar) {
-    return;
-  }
+/**
+ * Focuses the selected day, today or the first day in view, and returns whether it found one.
+ * Disabled and outside-view days are skipped, as they don't take focus.
+ */
+export function handleCalendarInitialFocus(calendar: HTMLElement | undefined): boolean {
+  const days = Array.from(calendar?.querySelectorAll<HTMLElement>('[data-value]:not([data-outside-view]):not([data-disabled])') ?? []);
+  const day = days.find((day) => day.hasAttribute('data-selected'))
+    ?? days.find((day) => day.hasAttribute('data-today'))
+    ?? days[0];
 
-  const selectedDay = calendar.querySelector<HTMLElement>('[data-selected]');
-  if (selectedDay) {
-    return selectedDay.focus();
-  }
-
-  const today = calendar.querySelector<HTMLElement>('[data-today]');
-  if (today) {
-    return today.focus();
-  }
-
-  const firstDay = calendar.querySelector<HTMLElement>('[data-value]:not([data-outside-view]):not([data-disabled])');
-  if (firstDay) {
-    return firstDay.focus();
-  }
+  day?.focus();
+  return !!day;
 }
 
 export function normalizeHourCycle(hourCycle: HourCycle) {
@@ -81,7 +75,7 @@ export function normalizeHourCycle(hourCycle: HourCycle) {
     return 'h23';
   }
   if (hourCycle === 12) {
-    return 'h11';
+    return 'h12';
   }
   return undefined;
 }
@@ -109,12 +103,10 @@ export function normalizeInputValue(date: DateValue | undefined, granularity: Gr
 
   const type = getInputType(granularity);
 
-  const year = String(date.year).padStart(4, '0');
-  const month = String(date.month).padStart(2, '0');
-  const day = String(date.day).padStart(2, '0');
+  const isoDate = toCalendarDate(date).toString();
 
   if (type === 'date') {
-    return `${year}-${month}-${day}`;
+    return isoDate;
   }
 
   const hour = String('hour' in date
@@ -128,10 +120,10 @@ export function normalizeInputValue(date: DateValue | undefined, granularity: Gr
     const second = String('second' in date
       ? date.second
       : 0).padStart(2, '0');
-    return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+    return `${isoDate}T${hour}:${minute}:${second}`;
   }
 
-  return `${year}-${month}-${day}T${hour}:${minute}`;
+  return `${isoDate}T${hour}:${minute}`;
 }
 
 /**

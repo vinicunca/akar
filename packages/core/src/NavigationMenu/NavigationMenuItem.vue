@@ -143,6 +143,7 @@ function handleKeydown(ev: KeyboardEvent) {
   const newSelectedElement = useArrowNavigation(ev, currentFocus, undefined, {
     itemsArray,
     loop: false,
+    dir: context.dir.value,
   });
 
   if (newSelectedElement) {

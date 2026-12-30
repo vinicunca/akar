@@ -418,15 +418,28 @@ watch(() => eagerValuesRef.value.panelDataArrayChanged, () => {
 });
 
 watch(groupSizeInPixels, (nextSize, prevSize) => {
-  if (prevSize == null || nextSize == null) {
+  if (nextSize == null) {
     return;
   }
 
   const { layout: prevLayout, panelDataArray } = eagerValuesRef.value;
-  if (prevLayout.length === 0) {
+  if (!hasPixelSizedPanel(panelDataArray)) {
     return;
   }
-  if (!hasPixelSizedPanel(panelDataArray)) {
+
+  // Layout init needs a measured group to convert px constraints. When panels
+  // registered while the group was unmeasured or 0px wide, that init bailed out
+  // and nothing re-ran it, leaving the layout empty (or shorter than the panel
+  // list) and every drag asserting. Re-run it now that the group has a size.
+  if (nextSize > 0 && prevLayout.length !== panelDataArray.length) {
+    eagerValuesRef.value.panelDataArrayChanged = true;
+    return;
+  }
+
+  if (prevSize == null) {
+    return;
+  }
+  if (prevLayout.length === 0) {
     return;
   }
 

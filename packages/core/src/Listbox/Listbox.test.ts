@@ -321,6 +321,50 @@ describe('given a virtualized Listbox on initial mount', () => {
     expect(document.activeElement).not.toBe(checked.element);
   });
 
+  it('should scroll a pre-selected item below the view only as far as needed, like a non-virtual listbox', async () => {
+    // `ListboxRoot` uses `scrollIntoView({ block: 'nearest' })` for a non-virtual list, so a
+    // selected option below the view lands on the bottom edge, not the top edge.
+    const rect = window.HTMLElement.prototype.getBoundingClientRect;
+    window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const height = this.getAttribute('role') === 'option'
+        ? 28
+        : 200;
+      return {
+        width: 200,
+        height,
+        top: 0,
+        left: 0,
+        right: 200,
+        bottom: height,
+        x: 0,
+        y: 0,
+        toJSON() {},
+      };
+    };
+    const scrollTo = vi.fn();
+    window.HTMLElement.prototype.scrollTo = scrollTo;
+    // jsdom has no layout: the virtualizer clamps the offset to `scrollHeight - height`.
+    const scrollHeight = vi.spyOn(window.HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100 * 28);
+    try {
+      mount(VirtualListbox, {
+        props: {
+          modelValue: { label: 'Item 50', value: 50 },
+        },
+        attachTo: document.body,
+      });
+      await flush();
+
+      const tops = scrollTo.mock.calls.map(([options]) => options.top);
+      expect(tops.length).toBeGreaterThan(0);
+      // the end of option #50 (51 * 28) at the bottom edge of the 200px viewport
+      expect(tops.at(-1)).toBe(51 * 28 - 200);
+    } finally {
+      window.HTMLElement.prototype.getBoundingClientRect = rect;
+      window.HTMLElement.prototype.scrollTo = vi.fn();
+      scrollHeight.mockRestore();
+    }
+  });
+
   it('should focus and scroll the first item when the user enters the listbox', async () => {
     // Entry focus (`onEnter`) is user-driven, so focusing and scrolling the
     // first item into view is expected here — unlike the mount highlight above.
@@ -926,6 +970,37 @@ describe('given a Listbox whose highlighted item leaves the document', () => {
   });
 });
 
+describe('given a Listbox unmounted by a click handler inside an item', () => {
+  it('should ignore the click once it reaches the unmounted item', async () => {
+    const visible = ref(true);
+    const Fixture = defineComponent({
+      setup() {
+        return () => visible.value
+          ? h(ListboxRoot, null, () => h(ListboxContent, null, () => h(ListboxItem, { value: 'a' }, () => h('button', {
+              onClick: () => {
+                visible.value = false;
+              },
+            }, 'Remove'))))
+          : null;
+      },
+    });
+    const wrapper = mount(Fixture, { attachTo: document.body });
+    const button = wrapper.find('button').element;
+    const onRejection = vi.fn();
+    process.on('unhandledRejection', onRejection);
+
+    button.dispatchEvent(new MouseEvent('click', { bubbles: false }));
+    await nextTick();
+    expect(wrapper.find('[role="option"]').exists()).toBe(false);
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await sleep(0);
+
+    process.off('unhandledRejection', onRejection);
+    expect(onRejection).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+});
+
 describe('given Listbox in a form', async () => {
   let items: Array<DOMWrapper<Element>>;
 
@@ -1491,5 +1566,72 @@ describe('given a virtualized multiple Listbox with `max`', () => {
     await content.trigger('keydown', { key: 'a', ctrlKey: true });
     expect(onUpdate).toHaveBeenLastCalledWith(options);
     expect(onInvalid).not.toHaveBeenCalled();
+  });
+});
+
+describe('given a multiple Listbox with `replace` selection and numeric values', () => {
+  window.HTMLElement.prototype.releasePointerCapture = vi.fn();
+  window.HTMLElement.prototype.hasPointerCapture = vi.fn();
+  window.HTMLElement.prototype.scrollIntoView = vi.fn();
+
+  // Each case clicks the option at `index`, then extends the range with `Shift` + `key`.
+  // One case starts the range at `0`, the other ends it at `0`.
+  it.each([
+    ['from', 0, KEY_CODES.ARROW_DOWN],
+    ['up to', 1, KEY_CODES.ARROW_UP],
+  ])('should extend the selection %s `0` with `Shift` + arrow', async (_, index, key) => {
+    document.body.innerHTML = '';
+    const onUpdate = vi.fn();
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(ListboxRoot, { 'multiple': true, 'selectionBehavior': 'replace', 'onUpdate:modelValue': onUpdate }, () =>
+        h(ListboxContent, null, () => [0, 1, 2, 3].map((n) => h(ListboxItem, { key: n, value: n }, () => `Item ${n}`)))),
+    }), { attachTo: document.body });
+    await nextTick();
+    const content = wrapper.find('[role=listbox]');
+    await content.trigger('focus');
+    await wrapper.findAll('[role=option]')[index].trigger('click');
+    await content.trigger('keydown', { key, shiftKey: true });
+    expect(onUpdate).toHaveBeenLastCalledWith([0, 1]);
+  });
+});
+
+describe('given a virtualized multiple Listbox with `replace` selection and numeric values', () => {
+  window.HTMLElement.prototype.releasePointerCapture = vi.fn();
+  window.HTMLElement.prototype.hasPointerCapture = vi.fn();
+  window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  window.HTMLElement.prototype.scrollTo = vi.fn();
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+
+  beforeAll(() => mockViewportSize('[role="listbox"]', 200, 200));
+
+  const options = Array.from({ length: 10 }, (_, i) => i);
+
+  it.each([
+    ['from', 0, KEY_CODES.ARROW_DOWN],
+    ['up to', 1, KEY_CODES.ARROW_UP],
+  ])('should extend the selection %s `0` with `Shift` + arrow', async (_, index, key) => {
+    document.body.innerHTML = '';
+    const onUpdate = vi.fn();
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(ListboxRoot, { 'multiple': true, 'selectionBehavior': 'replace', 'onUpdate:modelValue': onUpdate }, () =>
+        h(ListboxContent, { style: 'height: 200px; overflow: auto' }, () =>
+          h(ListboxVirtualizer, {
+            options,
+            textContent: (option: number) => `Item ${option}`,
+          }, {
+            default: ({ option }: any) => h(ListboxItem, { value: option }, () => `Item ${option}`),
+          }))),
+    }), { attachTo: document.body });
+    await flushVirtualFocus();
+    const content = wrapper.find('[role=listbox]');
+    await content.trigger('focus');
+    await wrapper.find(`[data-index="${index}"]`).trigger('click');
+    await content.trigger('keydown', { key, shiftKey: true });
+    await flushVirtualFocus();
+    expect(onUpdate).toHaveBeenLastCalledWith([0, 1]);
   });
 });

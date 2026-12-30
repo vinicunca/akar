@@ -4,7 +4,7 @@ import type { DateRangePickerRootProps } from './DateRangePickerRoot.vue';
 import { CalendarDate, CalendarDateTime, toZoned } from '@internationalized/date';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/vue';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { defineComponent, h } from 'vue';
 import { ConfigProvider } from '@/ConfigProvider';
@@ -64,6 +64,33 @@ it('should pass axe accessibility tests', async () => {
 });
 
 describe('dateRangePicker', async () => {
+  it('updates the field and range calendar when date matchers change while open', async () => {
+    const props = {
+      modelValue: calendarDate,
+      isDateUnavailable: () => false,
+    };
+    const { rerender, user, trigger, input } = setup({ dateFieldProps: props });
+    await user.click(trigger);
+    const target = await screen.findByTestId('date-1-3');
+    const selected = screen.getByTestId('date-1-20');
+
+    await rerender({
+      dateFieldProps: {
+        ...props,
+        isDateDisabled: (date: DateValue) => date.day === 3,
+        isDateUnavailable: (date: DateValue) => date.day === 20,
+      },
+    });
+    expect(target).toHaveAttribute('data-disabled');
+    expect(selected).toHaveAttribute('data-unavailable');
+    expect(input).toHaveAttribute('data-invalid');
+
+    await rerender({ dateFieldProps: props });
+    expect(target).not.toHaveAttribute('data-disabled');
+    expect(selected).not.toHaveAttribute('data-unavailable');
+    expect(input).not.toHaveAttribute('data-invalid');
+  });
+
   it('populates segment with value - `CalendarDate`', async () => {
     const { start, end } = setup({
       dateFieldProps: { modelValue: calendarDate },
@@ -262,6 +289,46 @@ describe('dateRangePicker', async () => {
     expect(popoverContent).toBeVisible();
   });
 
+  it('keeps the visible month when the end date is picked in a later month', async () => {
+    const { user, trigger, getByTestId } = setup({
+      dateFieldProps: {
+        defaultPlaceholder: new CalendarDate(2024, 1, 20),
+      },
+    });
+
+    await user.click(trigger);
+
+    const heading = await screen.findByTestId('heading');
+    await user.click(getByTestId('date-1-20'));
+    await user.click(getByTestId('next-button'));
+    expect(heading).toHaveTextContent('February 2024');
+
+    await user.click(getByTestId('date-2-15'));
+    expect(heading).toHaveTextContent('February 2024');
+    expect(getByTestId('date-2-15')).toHaveFocus();
+  });
+
+  it('moves the visible month when the start date changes', async () => {
+    const { user, trigger, getByTestId, rerender } = setup({
+      dateFieldProps: { modelValue: calendarDate },
+    });
+
+    await user.click(trigger);
+    await user.click(await screen.findByTestId('next-button'));
+    expect(getByTestId('heading')).toHaveTextContent('February 2022');
+
+    await rerender({
+      dateFieldProps: {
+        modelValue: {
+          start: new CalendarDate(2022, 9, 23),
+          end: new CalendarDate(2022, 10, 1),
+        },
+      },
+    });
+
+    expect(getByTestId('heading')).toHaveTextContent('September 2022');
+  });
+
   describe('locale integration with ConfigProvider', () => {
     it('uses locale from ConfigProvider when no locale prop is provided', async () => {
       const user = userEvent.setup();
@@ -434,5 +501,26 @@ describe('given a DateRangePickerContent with an openAutoFocus listener', () => 
       await user.keyboard('{Escape}');
       await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }
+  });
+});
+
+describe('focus when the calendar opens', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('focuses the first enabled day when today is before `minValue`', async () => {
+    vi.useFakeTimers({
+      toFake: ['Date'],
+    });
+    vi.setSystemTime(new Date(2024, 0, 10));
+
+    const { user, trigger } = setup({
+      dateFieldProps: {
+        minValue: new CalendarDate(2024, 1, 11),
+      },
+    });
+    await user.click(trigger);
+    await vi.waitFor(() => expect(screen.getByTestId('date-1-11')).toHaveFocus());
   });
 });

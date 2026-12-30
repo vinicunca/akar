@@ -15,7 +15,7 @@ export interface ListboxVirtualizerProps<T extends AcceptableValue = AcceptableV
 import type { Range, VirtualItem, Virtualizer } from '@tanstack/vue-virtual';
 import type { Ref, VNode } from 'vue';
 import type { AcceptableValue } from '@/shared/types';
-import { defaultRangeExtractor, useVirtualizer } from '@tanstack/vue-virtual';
+import { defaultRangeExtractor, elementScroll, useVirtualizer } from '@tanstack/vue-virtual';
 import { isFunction } from '@vinicunca/perkakas';
 import { useParentElement } from '@vueuse/core';
 import { refAutoReset } from '@vueuse/shared';
@@ -45,15 +45,28 @@ const { getItems } = useCollection<{ value: T }>();
 // set virtual true when this component mounted
 rootContext.isVirtual.value = true;
 
+const horizontal = computed(() => rootContext.orientation.value === 'horizontal');
+const horizontalRtl = computed(() => horizontal.value && rootContext.dir.value === 'rtl');
+// The virtualizer measures the border box of the scroll element, while the options scroll inside its
+// borders. The end padding includes both borders, so that the last visible option isn't cut off.
 const padding = computed(() => {
   const el = parentEl.value;
   if (!el) {
     return { start: 0, end: 0 };
   } else {
     const styles = window.getComputedStyle(el);
+    const width = (value: string) => Number.parseFloat(value) || 0;
+    if (horizontal.value) {
+      return {
+        start: Number.parseFloat(styles.paddingInlineStart || (horizontalRtl.value ? styles.paddingRight : styles.paddingLeft)),
+        end: Number.parseFloat(styles.paddingInlineEnd || (horizontalRtl.value ? styles.paddingLeft : styles.paddingRight))
+          + width(styles.borderLeftWidth) + width(styles.borderRightWidth),
+      };
+    }
     return {
       start: Number.parseFloat(styles.paddingBlockStart || styles.paddingTop),
-      end: Number.parseFloat(styles.paddingBlockEnd || styles.paddingBottom),
+      end: Number.parseFloat(styles.paddingBlockEnd || styles.paddingBottom)
+        + width(styles.borderTopWidth) + width(styles.borderBottomWidth),
     };
   }
 });
@@ -74,7 +87,18 @@ const virtualizer = useVirtualizer(
       return props.options.length;
     },
     get horizontal() {
-      return rootContext.orientation.value === 'horizontal';
+      return horizontal.value;
+    },
+    get isRtl() {
+      return horizontalRtl.value;
+    },
+    scrollToFn(offset, options, instance) {
+      // The virtualizer works in positive offsets, while scrollLeft is negative in RTL.
+      if (horizontalRtl.value) {
+        instance.scrollElement?.scrollTo?.({ left: -(offset + (options.adjustments ?? 0)), behavior: options.behavior });
+      } else {
+        elementScroll(offset, options, instance);
+      }
     },
     estimateSize(index) {
       if (isFunction(props.estimateSize)) {
@@ -199,13 +223,47 @@ const virtualizedItems = computed(() => virtualizer.value.getVirtualItems().map(
       'style': {
         position: 'absolute',
         top: 0,
-        left: 0,
-        transform: `translateY(${item.start}px)`,
+        left: horizontalRtl.value ? undefined : 0,
+        right: horizontalRtl.value ? 0 : undefined,
+        transform: horizontal.value
+          ? `translateX(${horizontalRtl.value
+            ? -item.start
+            : item.start}px)`
+          : `translateY(${item.start}px)`,
         overflowAnchor: 'none',
       },
     }),
   };
 }));
+
+// The virtualizer takes the border box as the visible area, so a row that it scrolls to can end behind a
+// scrollbar or the border. `scrollIntoView` would scroll the page too, so scroll only the list here.
+function revealRow(row: HTMLElement) {
+  const el = parentEl.value;
+  if (!el) {
+    return;
+  }
+  const view = el.getBoundingClientRect();
+  const rect = row.getBoundingClientRect();
+  // The rects include a transform, such as the scale of an opening animation. The scroll offset doesn't.
+  const distance = (rowStart: number, rowEnd: number, viewStart: number, viewSize: number, scale: number) => {
+    const start = (rowStart - viewStart) / scale;
+    const end = (rowEnd - viewStart) / scale - viewSize;
+    // A row larger than the view keeps its start visible.
+    return start < 0
+      ? start
+      : Math.max(0, Math.min(start, end));
+  };
+  if (horizontal.value) {
+    const scale = view.width / el.offsetWidth || 1;
+    el.scrollLeft += horizontalRtl.value
+      ? -distance(-rect.right, -rect.left, -(view.left + (el.clientLeft + el.clientWidth) * scale), el.clientWidth, scale)
+      : distance(rect.left, rect.right, view.left + el.clientLeft * scale, el.clientWidth, scale);
+  } else {
+    const scale = view.height / el.offsetHeight || 1;
+    el.scrollTop += distance(rect.top, rect.bottom, view.top + el.clientTop * scale, el.clientHeight, scale);
+  }
+}
 
 rootContext.virtualFocusHook.on(({ event, scroll, keepFocus, isStale }) => {
   // `scroll` is `false` only for the initial mount highlight. There we set the
@@ -223,8 +281,9 @@ rootContext.virtualFocusHook.on(({ event, scroll, keepFocus, isStale }) => {
     event?.preventDefault();
 
     // Bringing the checked item into the (internal) scroll viewport is safe — it
-    // only scrolls the listbox container, never the page.
-    virtualizer.value.scrollToIndex(index, { align: 'start' });
+    // only scrolls the listbox container, never the page. `'auto'` scrolls only as far as needed,
+    // like the `scrollIntoView({ block: 'nearest' })` of a non-virtual list.
+    virtualizer.value.scrollToIndex(index, { align: 'auto' });
     requestAnimationFrame(() => {
       // A later value change under `keepFocusOnValueChange` has queued its own highlight.
       if (isStale?.()) {
@@ -236,6 +295,9 @@ rootContext.virtualFocusHook.on(({ event, scroll, keepFocus, isStale }) => {
         const focus = event
           ? true
           : scroll ? undefined : false;
+        if (!scroll) {
+          revealRow(item);
+        }
         rootContext.changeHighlight(item, scroll, focus);
       }
     });
@@ -303,13 +365,13 @@ const optionsWithMetadata = computed(() => {
 });
 
 function handleMultipleReplace(event: Event, intent: 'first' | 'last' | 'prev' | 'next') {
-  if (!rootContext.firstValue?.value || !rootContext.multiple.value || !Array.isArray(rootContext.modelValue.value)) {
+  if (rootContext.firstValue?.value === undefined || !rootContext.multiple.value || !Array.isArray(rootContext.modelValue.value)) {
     return;
   }
 
   const collection = getItems().filter((i) => i.ref.dataset.disabled !== '');
   const lastValue = collection.find((i) => i.ref === rootContext.highlightedElement.value)?.value;
-  if (!lastValue) {
+  if (lastValue === undefined) {
     return;
   }
 
@@ -397,8 +459,8 @@ rootContext.virtualKeydownHook.on((event) => {
     data-akar-virtualizer
     :style="{
       position: 'relative',
-      width: '100%',
-      height: `${virtualizer.getTotalSize()}px`,
+      width: horizontal ? `${virtualizer.getTotalSize()}px` : '100%',
+      height: horizontal ? '100%' : `${virtualizer.getTotalSize()}px`,
     }"
   >
     <component

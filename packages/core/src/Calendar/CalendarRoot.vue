@@ -168,8 +168,6 @@ const {
   maxValue,
   numberOfMonths,
   preventDeselect,
-  isDateDisabled: propsIsDateDisabled,
-  isDateUnavailable: propsIsDateUnavailable,
   calendarLabel,
   defaultValue,
   nextPage: propsNextPage,
@@ -231,8 +229,12 @@ const {
   disabled,
   weekdayFormat,
   pagedNavigation,
-  isDateDisabled: propsIsDateDisabled.value,
-  isDateUnavailable: propsIsDateUnavailable.value,
+  get isDateDisabled() {
+    return props.isDateDisabled;
+  },
+  get isDateUnavailable() {
+    return props.isDateUnavailable;
+  },
   calendarLabel,
   nextPage: propsNextPage,
   prevPage: propsPrevPage,

@@ -1318,12 +1318,9 @@ export function createAgent(options: AgentOptions = {}): Agent {
         ? `${press.pressed}, after opening ${entry.ref}`
         : press.pressed;
       const closed = adapter.keys.includes('open') && entry.alive && !isOpen(entry);
-      return {
-        ref: entry.ref,
-        result: `${pressed}${closed && press.opened
-          ? `. ${entry.ref} is closed now.`
-          : '.'}`,
-      };
+      return { ref: entry.ref, result: `${pressed}${closed && press.opened
+        ? `. ${entry.ref} is closed now.`
+        : '.'}` };
     }
     if (disabled || !can(entry, action)) {
       throw new Error(`${component.component} ${entry.ref} takes no ${action} now. It takes: ${actions.join(', ') || 'nothing'}.${actions.includes('press')

@@ -1,6 +1,6 @@
 import type { CalendarDateTime, DateFields, DateValue, TimeFields } from '@internationalized/date';
 import type { Ref } from 'vue';
-import type { AnyExceptLiteral, DateStep, HourCycle, SegmentPart, SegmentValueObj } from './types';
+import type { DateStep, HourCycle, SegmentPart, SegmentValueObj } from './types';
 import type { Formatter, Translate } from '@/shared';
 import {
   DateFormatter,
@@ -10,7 +10,9 @@ import { computed } from 'vue';
 import { getDaysInMonth, toDate } from '@/date';
 import { getActiveElement, snapValueToStep, useTranslations } from '@/shared';
 import { isSegmentDayValid } from './parser';
+import { isSegmentPart } from './parts';
 import { isAcceptableSegmentKey, isNumberString, isSegmentNavigationKey } from './segment';
+import { normalizeHourCycle } from './utils';
 
 const DIGIT_REG = /^\d$/;
 
@@ -263,34 +265,16 @@ function literalSegmentAttrs(_props: SegmentAttrProps) {
   };
 }
 
-function timeZoneSegmentAttrs(props: SegmentAttrProps) {
+function readOnlySegmentAttrs(props: SegmentAttrProps, part: 'era' | 'timeZoneName') {
   return {
     'role': 'textbox',
-    'aria-label': props.t('dateFieldTimeZoneName'),
+    'aria-label': props.t(part === 'era'
+      ? 'dateFieldEra'
+      : 'dateFieldTimeZoneName'),
     'data-readonly': true,
-    'data-segment': 'timeZoneName',
+    'data-segment': part,
     'tabindex': props.disabled ? undefined : 0,
     'style': 'caret-color: transparent;',
-  };
-}
-
-function eraSegmentAttrs(props: SegmentAttrProps) {
-  const { segmentValues, placeholder } = props;
-
-  const valueMin = 0;
-  const valueMax = 0;
-  const valueNow = 0;
-  const valueText = 'era' in segmentValues
-    ? segmentValues.era
-    : placeholder.era;
-
-  return {
-    ...commonSegmentAttrs(props),
-    'aria-label': props.t('dateFieldEra'),
-    'aria-valuemin': valueMin,
-    'aria-valuemax': valueMax,
-    'aria-valuenow': valueNow,
-    'aria-valuetext': valueText,
   };
 }
 
@@ -320,10 +304,10 @@ export const segmentBuilders = {
     attrs: literalSegmentAttrs,
   },
   timeZoneName: {
-    attrs: timeZoneSegmentAttrs,
+    attrs: (props: SegmentAttrProps) => readOnlySegmentAttrs(props, 'timeZoneName'),
   },
   era: {
-    attrs: eraSegmentAttrs,
+    attrs: (props: SegmentAttrProps) => readOnlySegmentAttrs(props, 'era'),
   },
 };
 
@@ -699,6 +683,8 @@ export function useDateField(props: UseDateFieldProps) {
     return { value: int, moveToNext };
   }
 
+  const readonly = computed(() => props.readonly.value || (props.part !== 'literal' && !isSegmentPart(props.part)));
+
   const attributes = computed(() => segmentBuilders[props.part]?.attrs({
     disabled: props.disabled.value,
     placeholder: props.placeholder.value,
@@ -817,9 +803,10 @@ export function useDateField(props: UseDateFieldProps) {
     }
   }
 
-  function uses12HourFormat(locale: string): boolean {
-    const hourCycle = new DateFormatter(locale, { hour: 'numeric' }).resolvedOptions().hourCycle;
-    return hourCycle === 'h11' || hourCycle === 'h12';
+  // The hour cycle the hour is shown in: the one of the locale, unless the `hourCycle` prop is set
+  function getDisplayedHourCycle() {
+    return normalizeHourCycle(props.hourCycle)
+      ?? new DateFormatter(props.formatter.getLocale(), { hour: 'numeric' }).resolvedOptions().hourCycle;
   }
 
   function handleHourSegmentKeydown(e: KeyboardEvent) {
@@ -850,11 +837,20 @@ export function useDateField(props: UseDateFieldProps) {
       return;
     }
 
+    const displayedHourCycle = getDisplayedHourCycle();
+    const is12Hour = displayedHourCycle === 'h11' || displayedHourCycle === 'h12';
+
+    // Convert a 12-hour display hour back to the internal 24-hour format
+    const toInternalHour = (value: number | null) => {
+      if (!is12Hour || value === null) {
+        return value;
+      }
+      const isPM = 'dayPeriod' in props.segmentValues.value && props.segmentValues.value.dayPeriod === 'PM';
+      return value % 12 + (isPM ? 12 : 0);
+    };
+
     if (isNumberString(e.key)) {
       const num = Number.parseInt(e.key);
-      const is12Hour = props.hourCycle !== undefined
-        ? props.hourCycle === 12
-        : uses12HourFormat(props.formatter.getLocale());
       const max = is12Hour ? 12 : 24;
 
       let displayPrev = prevValue;
@@ -871,22 +867,7 @@ export function useDateField(props: UseDateFieldProps) {
 
       const { value, moveToNext } = updateHour(max, num, displayPrev);
 
-      // Convert display hour back to internal 24-hour format
-      let internalValue = value;
-      if (is12Hour && value !== null) {
-        const period = props.segmentValues.value.dayPeriod || 'AM';
-        if (value === 12) {
-          internalValue = period === 'AM'
-            ? 0
-            : 12;
-        } else {
-          internalValue = period === 'PM'
-            ? value + 12
-            : value;
-        }
-      }
-
-      props.segmentValues.value.hour = internalValue;
+      props.segmentValues.value.hour = toInternalHour(value);
 
       if (moveToNext) {
         shouldFocusNext = true;
@@ -895,7 +876,15 @@ export function useDateField(props: UseDateFieldProps) {
 
     if (e.key === KEY_CODES.BACKSPACE) {
       props.hasLeftFocus.value = false;
-      props.segmentValues.value.hour = deleteValue(prevValue);
+      // Delete from the hour the user sees: 3 PM is stored as 15, but only has one digit to remove.
+      // Midnight and noon are shown as 12 in `h12`, and as 0 in `h11`.
+      let displayPrev = prevValue;
+      if (is12Hour && prevValue !== null) {
+        displayPrev = prevValue % 12 || (displayedHourCycle === 'h12'
+          ? 12
+          : 0);
+      }
+      props.segmentValues.value.hour = toInternalHour(deleteValue(displayPrev));
     }
   }
 
@@ -1014,9 +1003,7 @@ export function useDateField(props: UseDateFieldProps) {
       return;
     }
 
-    const disabled = props.disabled.value;
-    const readonly = props.readonly.value;
-    if (disabled || readonly) {
+    if (props.disabled.value || props.readonly.value) {
       return;
     }
     // A character typed with Control or Command held is a shortcut of the browser or of the page
@@ -1030,6 +1017,10 @@ export function useDateField(props: UseDateFieldProps) {
     if (e.key !== KEY_CODES.TAB && e.key !== 'Escape') {
       e.preventDefault();
     }
+    if (!isSegmentPart(props.part)) {
+      return;
+    }
+
     const segmentKeydownHandlers = {
       day: handleDaySegmentKeydown,
       month: handleMonthSegmentKeydown,
@@ -1038,11 +1029,10 @@ export function useDateField(props: UseDateFieldProps) {
       minute: handleMinuteSegmentKeydown,
       second: handleSecondSegmentKeydown,
       dayPeriod: handleDayPeriodSegmentKeydown,
-      timeZoneName: () => { },
     } as const;
 
     shouldFocusNext = false;
-    segmentKeydownHandlers[props.part as keyof typeof segmentKeydownHandlers](e);
+    segmentKeydownHandlers[props.part](e);
 
     // eslint-disable-next-line sonarjs/no-collapsible-if
     if (
@@ -1052,7 +1042,7 @@ export function useDateField(props: UseDateFieldProps) {
       && isAcceptableSegmentKey(e.key)
     ) {
       if (Object.values(props.segmentValues.value).every((item) => item !== null)) {
-        const updateObject = { ...props.segmentValues.value as Record<AnyExceptLiteral, number> };
+        const updateObject = { ...props.segmentValues.value as DateFields & TimeFields };
 
         // Set all date fields at once to avoid order-dependent constraints
         // (e.g., setting day: 31 before month: 3 would incorrectly constrain the day)
@@ -1075,7 +1065,7 @@ export function useDateField(props: UseDateFieldProps) {
   }
 
   function handleSegmentFocusOut() {
-    if (!props.stepSnapping?.value) {
+    if (!props.stepSnapping?.value || !isSegmentPart(props.part)) {
       return;
     }
 
@@ -1095,7 +1085,7 @@ export function useDateField(props: UseDateFieldProps) {
     }
 
     if (Object.values(props.segmentValues.value).every((item) => item !== null)) {
-      const dateRef = props.placeholder.value.set({ ...props.segmentValues.value as Record<AnyExceptLiteral, number> });
+      const dateRef = props.placeholder.value.set({ ...props.segmentValues.value as DateFields & TimeFields });
       props.modelValue.value = isSegmentDayValid(props.placeholder.value, props.segmentValues.value)
         ? dateRef.copy()
         : undefined;
@@ -1170,6 +1160,7 @@ export function useDateField(props: UseDateFieldProps) {
   }
 
   return {
+    readonly,
     handleSegmentClick,
     handleSegmentKeydown,
     handleSegmentBeforeInput,

@@ -1178,14 +1178,10 @@ describe('date and time segment names', () => {
 
   it('is empty for a locale the runtime answers in another language', () => {
     // What `new Intl.DisplayNames('tlh')` does on a German machine: it resolves to the default locale.
-    vi.stubGlobal('Intl', {
-      ...Intl,
-      Locale: Intl.Locale,
-      DisplayNames: class {
-        resolvedOptions = () => ({ locale: 'de-DE' });
-        of = () => 'Tag';
-      },
-    });
+    vi.stubGlobal('Intl', { ...Intl, Locale: Intl.Locale, DisplayNames: class {
+      resolvedOptions = () => ({ locale: 'de-DE' });
+      of = () => 'Tag';
+    } });
     expect(createDateSegmentTranslations('tlh')).toEqual({});
     expect(createDateSegmentTranslations('en-US')).toEqual({});
     // The same language in another region or script is that language.
@@ -1200,27 +1196,21 @@ describe('date and time segment names', () => {
   it('is empty where Intl.DisplayNames is missing or has no field names', () => {
     vi.stubGlobal('Intl', { ...Intl, DisplayNames: undefined });
     expect(createDateSegmentTranslations('fr')).toEqual({});
-    vi.stubGlobal('Intl', {
-      ...Intl,
-      DisplayNames: class {
-        constructor() {
-          throw new RangeError('Invalid option : type');
-        }
-      },
-    });
+    vi.stubGlobal('Intl', { ...Intl, DisplayNames: class {
+      constructor() {
+        throw new RangeError('Invalid option : type');
+      }
+    } });
     expect(createDateSegmentTranslations('es')).toEqual({});
   });
 
   it('leaves out a field the runtime has no name for', () => {
-    vi.stubGlobal('Intl', {
-      ...Intl,
-      DisplayNames: class {
-        resolvedOptions = () => ({ locale: 'de' });
-        of = (part: string) => part === 'era'
-          ? undefined
-          : 'Name';
-      },
-    });
+    vi.stubGlobal('Intl', { ...Intl, DisplayNames: class {
+      resolvedOptions = () => ({ locale: 'de' });
+      of = (part: string) => part === 'era'
+        ? undefined
+        : 'Name';
+    } });
     const messages = createDateSegmentTranslations('de');
     expect('dateFieldEra' in messages).toBe(false);
     expect(messages.dateFieldDay).toBe('Name');

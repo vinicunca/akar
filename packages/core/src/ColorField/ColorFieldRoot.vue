@@ -108,8 +108,8 @@ const color = computed({
 const inputValue = ref('');
 const isEditing = ref(false);
 
-// Update input value when color changes (unless user is editing)
-watch(() => color.value, (newColor) => {
+// Update the text when the color or displayed channel changes.
+watch([color, channel], ([newColor]) => {
   if (!isEditing.value) {
     inputValue.value = formatValue(newColor);
   }
@@ -149,6 +149,11 @@ function updateValue(value: string) {
 
 function commit() {
   isEditing.value = false;
+
+  // The text is a rounded value, so committing it unedited would change the color
+  if (inputValue.value === formatValue(color.value)) {
+    return;
+  }
 
   if (channel.value) {
     // Channel mode - parse as number

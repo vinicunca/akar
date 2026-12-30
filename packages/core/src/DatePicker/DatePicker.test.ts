@@ -4,7 +4,7 @@ import type { DatePickerRootProps } from './DatePickerRoot.vue';
 import { CalendarDate, CalendarDateTime, toZoned } from '@internationalized/date';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/vue';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { defineComponent, h, nextTick } from 'vue';
 import { ConfigProvider } from '@/ConfigProvider';
@@ -56,6 +56,44 @@ it('should pass axe accessibility tests', async () => {
 });
 
 describe('datePicker', async () => {
+  it('updates the field and calendar when date matchers change while open', async () => {
+    const props = {
+      modelValue: calendarDate,
+      isDateDisabled: () => false,
+      isDateUnavailable: () => false,
+    };
+    const onChange = vi.fn();
+    const { rerender, user, trigger, input } = setup({
+      datePickerProps: props,
+      emits: { 'onUpdate:modelValue': onChange },
+    });
+    await user.click(trigger);
+    const target = await screen.findByTestId('date-1-3');
+    const selected = screen.getByTestId('date-1-20');
+
+    await rerender({
+      datePickerProps: {
+        ...props,
+        isDateDisabled: (date: DateValue) => date.day === 3,
+        isDateUnavailable: (date: DateValue) => date.day === 20,
+      },
+    });
+    expect(target).toHaveAttribute('data-disabled');
+    expect(selected).toHaveAttribute('data-unavailable');
+    expect(input).toHaveAttribute('data-invalid');
+    await user.click(target);
+    expect(onChange).not.toHaveBeenCalled();
+
+    await rerender({
+      datePickerProps: { modelValue: calendarDate },
+    });
+    expect(target).not.toHaveAttribute('data-disabled');
+    expect(selected).not.toHaveAttribute('data-unavailable');
+    expect(input).not.toHaveAttribute('data-invalid');
+    await user.click(target);
+    expect(onChange).toHaveBeenCalledWith(calendarDate.set({ day: 3 }));
+  });
+
   it('populates segment with value - `CalendarDate`', async () => {
     const { month, day, year } = setup({
       datePickerProps: { modelValue: calendarDate },
@@ -792,5 +830,69 @@ describe('given a DatePickerContent with an openAutoFocus listener', () => {
       await user.keyboard('{Escape}');
       await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }
+  });
+});
+
+describe('focus when the calendar opens', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ['Date'],
+    });
+    vi.setSystemTime(new Date(2024, 0, 10));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each<[string, DatePickerRootProps, string]>([
+    [
+      'the first enabled day when today is before `minValue`',
+      {
+        minValue: new CalendarDate(2024, 1, 11),
+      },
+      'date-1-11',
+    ],
+    [
+      'the first enabled day when today is disabled',
+      {
+        isDateDisabled: (date) => date.day === 10,
+      },
+      'date-1-1',
+    ],
+    [
+      'today when the selected day is disabled',
+      {
+        modelValue: new CalendarDate(2024, 1, 5),
+        isDateDisabled: (date) => date.day === 5,
+      },
+      'date-1-10',
+    ],
+    [
+      'the next button when every day in view is disabled',
+      {
+        minValue: new CalendarDate(2024, 2, 1),
+      },
+      'next-button',
+    ],
+  ])('focuses %s', async (_, datePickerProps, target) => {
+    const { user, trigger } = setup({ datePickerProps });
+    await user.click(trigger);
+    await vi.waitFor(() => expect(screen.getByTestId(target)).toHaveFocus());
+  });
+});
+
+describe('autocomplete', () => {
+  it('sets `autocomplete` on the hidden native input of the field', () => {
+    const { container } = setup({
+      datePickerProps: { name: 'birthday', autocomplete: 'bday' },
+    });
+    const input = container.querySelector('input')!;
+    expect(input).toHaveAttribute('name', 'birthday');
+    expect(input).toHaveAttribute('autocomplete', 'bday');
+  });
+
+  it('leaves `autocomplete` off the hidden native input by default', () => {
+    const { container } = setup();
+    expect(container.querySelector('input')).not.toHaveAttribute('autocomplete');
   });
 });

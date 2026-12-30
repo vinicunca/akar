@@ -203,9 +203,6 @@ const {
   fixedWeeks,
   numberOfMonths,
   preventDeselect,
-  isDateUnavailable: propsIsDateUnavailable,
-  isDateHighlightable: propsIsDateHighlightable,
-  isDateDisabled: propsIsDateDisabled,
   calendarLabel,
   maxValue,
   minValue,
@@ -289,8 +286,12 @@ const {
   disabled,
   weekdayFormat,
   pagedNavigation,
-  isDateDisabled: propsIsDateDisabled.value,
-  isDateUnavailable: propsIsDateUnavailable.value,
+  get isDateDisabled() {
+    return props.isDateDisabled;
+  },
+  get isDateUnavailable() {
+    return props.isDateUnavailable;
+  },
   calendarLabel,
   nextPage: propsNextPage,
   prevPage: propsPrevPage,
@@ -314,7 +315,9 @@ const {
   end: endValue,
   isDateDisabled,
   isDateUnavailable,
-  isDateHighlightable: propsIsDateHighlightable.value,
+  get isDateHighlightable() {
+    return props.isDateHighlightable;
+  },
   focusedValue,
   allowNonContiguousRanges,
   fixedDate,

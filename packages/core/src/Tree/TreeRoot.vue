@@ -140,13 +140,15 @@ const expanded = useVModel(props, 'expanded', emits, {
 const { onSelectItem, handleMultipleReplace } = useSelectionBehavior(modelValue, props);
 
 const selectedKeys = computed(() => {
+  if (modelValue.value == null) {
+    return [];
+  }
   if (multiple.value && Array.isArray(modelValue.value)) {
     return modelValue.value.map((i) => props.getKey(i as any));
-  } else {
-    return [
-      props.getKey(modelValue.value as any ?? {}),
-    ];
   }
+  return [
+    props.getKey(modelValue.value as any),
+  ];
 });
 
 const selectedKeySet = computed(() => new Set(selectedKeys.value));
@@ -262,7 +264,7 @@ provideTreeRootContext({
   selectedKeys,
   selectedKeySet,
   onSelect: (val) => {
-    const condition = (baseValue: U) => props.getKey(baseValue as any ?? {}) === props.getKey(val);
+    const condition = (baseValue: U) => baseValue != null && props.getKey(baseValue as any) === props.getKey(val);
     const exist = props.multiple && Array.isArray(modelValue.value)
       ? modelValue.value?.findIndex(condition) !== -1
       : undefined;
@@ -283,7 +285,7 @@ provideTreeRootContext({
       if (exist) {
         // remove all child
         modelValue.value = [...modelValue.value]
-          .filter((i) => !children.some((child) => props.getKey(i as any ?? {}) === props.getKey(child)));
+          .filter((i) => !children.some((child) => props.getKey(i as any) === props.getKey(child)));
       } else {
         // select all child
         modelValue.value = [

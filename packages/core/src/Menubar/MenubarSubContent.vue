@@ -33,8 +33,12 @@ function handleArrowNavigation(event: KeyboardEvent) {
     'data-akar-menubar-subtrigger',
   );
 
+  // The opposite key closes the submenu, which `MenuSubContent` handles
+  const nextMenuKey = rootContext.dir.value === 'rtl'
+    ? 'ArrowLeft'
+    : 'ArrowRight';
   // Prevent navigation when we're opening a submenu
-  if (targetIsSubTrigger) {
+  if (event.key !== nextMenuKey || targetIsSubTrigger) {
     return;
   }
 
@@ -66,7 +70,7 @@ function handleArrowNavigation(event: KeyboardEvent) {
       '--akar-menubar-trigger-width': 'var(--akar-popper-anchor-width)',
       '--akar-menubar-trigger-height': 'var(--akar-popper-anchor-height)',
     }"
-    @keydown.arrow-right="handleArrowNavigation"
+    @keydown.arrow-right.arrow-left="handleArrowNavigation"
   >
     <slot />
   </MenuSubContent>

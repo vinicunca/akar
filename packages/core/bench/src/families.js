@@ -191,12 +191,8 @@ export const FAMILIES = {
   </AutocompletePortal>
 </AutocompleteRoot>`,
   },
-  Avatar: {
-    n: 500,
-    script: 'const src = \'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==\'',
-    body: `
-<AvatarRoot><AvatarImage :src="src" alt="A" /><AvatarFallback>AB</AvatarFallback></AvatarRoot>`,
-  },
+  Avatar: { n: 500, script: 'const src = \'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==\'', body: `
+<AvatarRoot><AvatarImage :src="src" alt="A" /><AvatarFallback>AB</AvatarFallback></AvatarRoot>` },
   Calendar: {
     n: 30,
     date: true,
@@ -570,15 +566,12 @@ export const FAMILIES = {
   </RatingItem>
 </RatingRoot>`,
   },
-  ScrollArea: {
-    n: 300,
-    body: `
+  ScrollArea: { n: 300, body: `
 <ScrollAreaRoot class="sa" type="always">
   <ScrollAreaViewport class="sa-vp"><div v-for="k in 5" :key="k">Line {{ k }}</div></ScrollAreaViewport>
   <ScrollAreaScrollbar orientation="vertical"><ScrollAreaThumb /></ScrollAreaScrollbar>
   <ScrollAreaCorner />
-</ScrollAreaRoot>`,
-  },
+</ScrollAreaRoot>` },
   Select: {
     n: 100,
     ...overlay((i) => press($('.trg', i)), '[role="listbox"]'),

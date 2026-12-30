@@ -10,7 +10,7 @@ export interface MenubarContentProps extends MenuContentProps {}
 <script setup lang="ts">
 import { ref } from 'vue';
 import { isTriggerPressInFlight } from '@/DismissableLayer/utils';
-import { hasFocusLeftScope } from '@/FocusScope/utils';
+import { focus, hasFocusLeftScope } from '@/FocusScope/utils';
 import { injectMenuContext, MenuContent } from '@/Menu';
 import { omitEntryFocusListener } from '@/Menu/utils';
 import { useContentId, useForwardExpose, useForwardPropsEmits, useId } from '@/shared';
@@ -46,7 +46,7 @@ const hasInteractedOutsideRef = ref(false);
 menuContentContext.onContentHide(({ container }) => {
   const menubarOpen = Boolean(rootContext.modelValue.value);
   if (!menubarOpen && !hasInteractedOutsideRef.value && !hasFocusLeftScope(container ?? null)) {
-    menuContext.triggerElement.value?.focus();
+    focus(menuContext.triggerElement.value);
   }
   hasInteractedOutsideRef.value = false;
 });
@@ -56,6 +56,7 @@ function handleArrowNavigation(event: KeyboardEvent) {
   const targetIsSubTrigger = target.hasAttribute(
     'data-akar-menubar-subtrigger',
   );
+  const isKeyDownInsideSubmenu = target.closest('[data-akar-menubar-content]') !== event.currentTarget;
 
   const prevMenuKey = rootContext.dir.value === 'rtl'
     ? 'ArrowRight'
@@ -65,6 +66,10 @@ function handleArrowNavigation(event: KeyboardEvent) {
 
   // Prevent navigation when we're opening a submenu
   if (isNextKey && targetIsSubTrigger) {
+    return;
+  }
+  // or when we're closing a submenu rendered inside this content
+  if (isPrevKey && isKeyDownInsideSubmenu) {
     return;
   }
 
@@ -106,7 +111,7 @@ function handleArrowNavigation(event: KeyboardEvent) {
       if (!event.defaultPrevented) {
         const menubarOpen = Boolean(rootContext.modelValue.value);
         if (!menubarOpen && !hasInteractedOutsideRef) {
-          menuContext.triggerElement.value?.focus();
+          focus(menuContext.triggerElement.value);
         }
 
         // Always prevent auto focus because we either focus manually or want user agent focus
