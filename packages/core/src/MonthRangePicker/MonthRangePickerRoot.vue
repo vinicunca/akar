@@ -258,10 +258,11 @@ watch(modelValue, (_modelValue) => {
     endValue.value = next.end?.copy?.();
   }
 
-  if (next.start && next.end) {
+  // Escape goes back to the last complete range, or to the value that the parent set.
+  if ((next.start && next.end) || !isStartSynced || !isEndSynced) {
     validModelValue.value = {
-      start: next.start.copy(),
-      end: next.end.copy(),
+      start: next.start?.copy(),
+      end: next.end?.copy(),
     };
   }
 });
