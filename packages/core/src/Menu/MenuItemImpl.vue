@@ -18,7 +18,7 @@ import { useCollectionItem } from '@/Collection';
 import {
   Primitive,
 } from '@/Primitive';
-import { getActiveElement, useForwardExpose } from '@/shared';
+import { getActiveElement, useForwardExpose, useId } from '@/shared';
 import { injectMenuContentContext } from './MenuContentImpl.vue';
 import { isMouseEvent } from './utils';
 
@@ -29,6 +29,7 @@ defineOptions({
 const props = defineProps<MenuItemImplProps>();
 
 const contentContext = injectMenuContentContext();
+const id = useId(undefined, 'akar-menu-item');
 const { forwardRef, currentElement } = useForwardExpose();
 // Registered with the content's collection from here, so no wrapper components around the item.
 // The template renders the `data-akar-collection-item` attribute the collection orders by.
@@ -98,6 +99,7 @@ async function handlePointerLeave(event: PointerEvent) {
 
 <template>
   <Primitive
+    :id="id"
     :ref="forwardRef"
     data-akar-collection-item=""
     role="menuitem"

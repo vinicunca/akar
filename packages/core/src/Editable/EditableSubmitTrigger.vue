@@ -29,6 +29,7 @@ const disabled = computed(() => context.disabled.value || context.isSubmitting.v
     :type="as === 'button' ? 'button' : undefined"
     :hidden="context.isEditing.value ? undefined : ''"
     @click="context.submit"
+    @pointerdown="context.onTriggerPointerDown"
   >
     <slot>Submit</slot>
   </Primitive>

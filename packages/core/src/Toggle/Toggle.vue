@@ -71,6 +71,11 @@ const toggleGroupContext = injectToggleGroupRootContext(null);
 const modelValue = useControllableModel<boolean>(props, emits, props.defaultValue);
 
 function togglePressed() {
+  // The native `disabled` attribute only blocks clicks on a button.
+  if (props.disabled) {
+    return;
+  }
+
   modelValue.value = !modelValue.value;
 }
 

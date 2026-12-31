@@ -110,6 +110,15 @@ describe('given default Tree', () => {
     });
   });
 
+  describe('when pressing a letter with a modifier key', () => {
+    it.each(['ctrlKey', 'altKey', 'metaKey'] as const)('should keep focus on the current item with %s held', async (modifier) => {
+      const item = items.find((i) => i.text().startsWith('routes'))!
+      ;(item.element as HTMLElement).focus();
+      await item.trigger('keydown', { key: 'l', [modifier]: true });
+      expect(document.activeElement).toBe(item.element);
+    });
+  });
+
   describe('when selection behavior `replace`', () => {
     beforeEach(async () => {
       await wrapper.setProps({ selectionBehavior: 'replace' });
@@ -348,6 +357,32 @@ describe('selection with a custom child accessor', () => {
     expect([child, grandchild].map((item) => item.attributes('aria-selected'))).toEqual(['true', 'true']);
     await parent.trigger('click');
     expect([child, grandchild].map((item) => item.attributes('aria-selected'))).toEqual(['false', 'false']);
+  });
+
+  it('selects each descendant once when some were selected before the parent', async () => {
+    const wrapper = mountTree({ propagateSelect: true });
+    const [parent, , grandchild] = wrapper.findAll('[role=treeitem]');
+    await grandchild.trigger('click');
+    await parent.trigger('click');
+    expect(wrapper.getComponent(TreeRoot).emitted('update:modelValue')?.at(-1)).toEqual([
+      [leaf, root, branch],
+    ]);
+
+    await grandchild.trigger('click');
+    expect(grandchild.attributes('aria-selected')).toBe('false');
+  });
+
+  it('selects the parent once when it was selected before its only child', async () => {
+    const wrapper = mountTree({ bubbleSelect: true });
+    const [, parent, child] = wrapper.findAll('[role=treeitem]');
+    await parent.trigger('click');
+    await child.trigger('click');
+    expect(wrapper.getComponent(TreeRoot).emitted('update:modelValue')?.at(-1)).toEqual([
+      [branch, root, leaf],
+    ]);
+
+    await parent.trigger('click');
+    expect(parent.attributes('aria-selected')).toBe('false');
   });
 
   it.each([

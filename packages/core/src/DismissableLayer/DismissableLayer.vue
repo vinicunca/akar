@@ -55,7 +55,6 @@ import {
   computed,
   nextTick,
   watch,
-  watchEffect,
 } from 'vue';
 import {
   Primitive,
@@ -196,11 +195,8 @@ watch(
 
       // Remove this layer from the set and release its share of the body's
       // `pointer-events` on cleanup (re-run via prop toggle, or unmount).
-      // Removing here — rather than relying solely on the unmount-only effect
-      // below — keeps the set accurate when `disableOutsidePointerEvents`
-      // toggles `true -> false` while still mounted (e.g. a modal Menu
-      // closing). The shared owner restores the body only once the last
-      // layer or scroll lock lets go, whatever the cleanup order.
+      // The shared owner restores the body only once the last
+      // layer or scroll lock lets go, whatever the cleanup order (#2674, #2867).
       onCleanup(() => {
         context.layersWithOutsidePointerEventsDisabled.delete(element);
         releaseBodyPointerEvents(doc, element);
@@ -228,16 +224,6 @@ watch(
   },
   { immediate: true },
 );
-
-watchEffect((cleanupFn) => {
-  cleanupFn(() => {
-    if (!layerElement.value) {
-      return;
-    }
-    context.layersRoot.delete(layerElement.value);
-    context.layersWithOutsidePointerEventsDisabled.delete(layerElement.value);
-  });
-});
 </script>
 
 <template>

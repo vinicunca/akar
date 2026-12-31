@@ -215,9 +215,11 @@ function handleKeydown(event: KeyboardEvent) {
     return;
   }
 
+  const isMetaKey = event.altKey || event.ctrlKey || event.metaKey;
+
   if (isVirtual.value) {
     virtualKeydownHook.trigger(event);
-  } else if (event.key.length === 1) {
+  } else if (!isMetaKey && event.key.length === 1) {
     const collections = rovingFocusGroupRef.value?.getItems() ?? [];
     handleTypeaheadSearch(event.key, collections);
   }
@@ -249,7 +251,9 @@ function handleBubbleSelect(item: FlattenedItem<T>) {
       const areAllChilredOfParentSelected = props.getChildren(parentItem.value)?.every((i) => modelValue.value.find((v: any) => props.getKey(v) === props.getKey(i)));
 
       if (areAllChilredOfParentSelected) {
-        modelValue.value = [...modelValue.value, parentItem.value as any];
+        if (!selectedKeySet.value.has(props.getKey(parentItem.value))) {
+          modelValue.value = [...modelValue.value, parentItem.value as any];
+        }
       } else {
         modelValue.value = modelValue.value.filter((v: any) => props.getKey(v) !== props.getKey(parentItem.value));
       }
@@ -288,9 +292,10 @@ provideTreeRootContext({
           .filter((i) => !children.some((child) => props.getKey(i as any) === props.getKey(child)));
       } else {
         // select all child
+        const unselectedChildren = children.filter((child) => !selectedKeySet.value.has(props.getKey(child)));
         modelValue.value = [
           ...modelValue.value,
-          ...children,
+          ...unselectedChildren,
         ] as Array<U>;
       }
     }

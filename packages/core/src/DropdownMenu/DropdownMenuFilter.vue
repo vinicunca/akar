@@ -55,7 +55,7 @@ const disabled = computed(() => props.disabled || false);
 
 const activedescendant = ref<string | undefined>();
 watchSyncEffect(() => {
-  activedescendant.value = contentContext.highlightedElement.value?.id;
+  activedescendant.value = contentContext.highlightedElement.value?.id || undefined;
 });
 
 onMounted(() => {
