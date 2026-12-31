@@ -28,7 +28,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@vinicunca/eslint-config": "^6.5.0",
+    "@vinicunca/eslint-config": "^7.0.0",
     "bumpp": "^12.3.0",
     "eslint": "^10.17.0",
     "lint-staged": "^17.7.1",
